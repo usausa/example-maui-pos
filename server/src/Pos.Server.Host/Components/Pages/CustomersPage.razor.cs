@@ -49,14 +49,15 @@ public sealed partial class CustomersPage
     private void OnRowClick(DataGridRowClickEventArgs<CustomerEntity> args) =>
         Navigation.NavigateTo($"customers/{args.Item.Id}");
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<CustomerEditDialog, CustomerForm>("顧客追加", new CustomerForm());
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<CustomerEditDialog, CustomerForm>("顧客追加", new CustomerForm());
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await CustomerService.InsertAsync(CustomerForm.ToEntity(form), CancellationToken), "追加しました", duplicate: "会員番号が重複しています"), SearchAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await CustomerService.InsertAsync(CustomerForm.ToEntity(form), CancellationToken.None), "追加しました", duplicate: "会員番号が重複しています"), SearchAsync);
+        });
 }

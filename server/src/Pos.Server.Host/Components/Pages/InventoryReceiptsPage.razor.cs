@@ -96,7 +96,7 @@ public sealed partial class InventoryReceiptsPage
         return SearchAsync();
     }
 
-    private Task OnRowClick(DataGridRowClickEventArgs<InventoryReceiptDetailView> args) => ShowReceiptAsync(args.Item.Receipt.Id);
+    private Task OnRowClick(DataGridRowClickEventArgs<InventoryReceiptDetailView> args) => RunAsync(() => ShowReceiptAsync(args.Item.Receipt.Id));
 
     //--------------------------------------------------------------------------------
     // Receipt
@@ -129,16 +129,17 @@ public sealed partial class InventoryReceiptsPage
         }
     }
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<InventoryReceiptEditDialog, InventoryReceiptForm>("入荷予定の登録", new InventoryReceiptForm { StoreId = storeId }, Styles.LargeDialog);
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<InventoryReceiptEditDialog, InventoryReceiptForm>("入荷予定の登録", new InventoryReceiptForm { StoreId = storeId }, Styles.LargeDialog);
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => Notify(await InventoryReceiptService.CreateAsync(InventoryReceiptForm.ToEntity(form), InventoryReceiptForm.ToLines(form), CancellationToken), "登録しました"), SearchAsync);
-    }
+            await WriteAsync(async () => Notify(await InventoryReceiptService.CreateAsync(InventoryReceiptForm.ToEntity(form), InventoryReceiptForm.ToLines(form), CancellationToken.None), "登録しました"), SearchAsync);
+        });
 
     // 届いた数を確かめて受領する (予定と違う数は差として残る)
     private async Task ReceiveAsync(InventoryReceiptDetailView detail)
@@ -158,7 +159,7 @@ public sealed partial class InventoryReceiptsPage
             return;
         }
 
-        await RunAsync(async () => Notify(await InventoryReceiptService.ReceiveAsync(detail.Receipt.Id, form.StaffId, null, InventoryMovementForm.ToQuantities(form), CancellationToken), "受領しました"), SearchAsync);
+        await WriteAsync(async () => Notify(await InventoryReceiptService.ReceiveAsync(detail.Receipt.Id, form.StaffId, null, InventoryMovementForm.ToQuantities(form), CancellationToken.None), "受領しました"), SearchAsync);
     }
 
     private async Task CancelAsync(InventoryReceiptDetailView detail)
@@ -168,7 +169,7 @@ public sealed partial class InventoryReceiptsPage
             return;
         }
 
-        await RunAsync(async () => Notify(await InventoryReceiptService.CancelAsync(detail.Receipt.Id, CancellationToken), "キャンセルしました"), SearchAsync);
+        await WriteAsync(async () => Notify(await InventoryReceiptService.CancelAsync(detail.Receipt.Id, CancellationToken.None), "キャンセルしました"), SearchAsync);
     }
 
     // 書き込みの結果 (業務ルール違反は API と同じ文言)

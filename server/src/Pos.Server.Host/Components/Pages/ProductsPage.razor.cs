@@ -82,55 +82,57 @@ public sealed partial class ProductsPage
     // Operation
     //--------------------------------------------------------------------------------
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<ProductEditDialog, ProductForm>("商品追加", new ProductForm { TaxRateId = taxRates.Values.FirstOrDefault(static x => x.IsDefault)?.Id });
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
-
-        await RunAsync(
-            async () =>
+            var form = await ShowEditDialogAsync<ProductEditDialog, ProductForm>("商品追加", new ProductForm { TaxRateId = taxRates.Values.FirstOrDefault(static x => x.IsDefault)?.Id });
+            if (form is null)
             {
-                var entity = ProductForm.ToEntity(form);
-                var status = await ProductService.InsertAsync(entity, CancellationToken);
-                NotifyResult(status, "追加しました", duplicate: DuplicateMessage, invalid: ReferenceInvalidMessage);
-                if (status == DataWriteStatus.Success)
-                {
-                    await SaveImageAsync(entity.Id, form);
-                }
-            },
-            SearchAsync);
-    }
+                return;
+            }
 
-    private async Task EditAsync(ProductEntity entity)
-    {
-        var form = await ShowEditDialogAsync<ProductEditDialog, ProductForm>("商品編集", ProductForm.ToForm(entity), configure: p => p.Add(nameof(ProductEditDialog.CurrentImage), entity.ImageUrl));
-        if (form is null)
+            await WriteAsync(
+                async () =>
+                {
+                    var entity = ProductForm.ToEntity(form);
+                    var status = await ProductService.InsertAsync(entity, CancellationToken.None);
+                    NotifyResult(status, "追加しました", duplicate: DuplicateMessage, invalid: ReferenceInvalidMessage);
+                    if (status == DataWriteStatus.Success)
+                    {
+                        await SaveImageAsync(entity.Id, form);
+                    }
+                },
+                SearchAsync);
+        });
+
+    private Task EditAsync(ProductEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
-
-        await RunAsync(
-            async () =>
+            var form = await ShowEditDialogAsync<ProductEditDialog, ProductForm>("商品編集", ProductForm.ToForm(entity), configure: p => p.Add(nameof(ProductEditDialog.CurrentImage), entity.ImageUrl));
+            if (form is null)
             {
-                var result = await ProductService.UpdateAsync(ProductForm.ToEntity(form), CancellationToken);
-                NotifyResult(result, "更新しました", duplicate: DuplicateMessage, invalid: ReferenceInvalidMessage);
-                if (result.Status == DataWriteStatus.Success)
+                return;
+            }
+
+            await WriteAsync(
+                async () =>
                 {
-                    await SaveImageAsync(entity.Id, form);
-                }
-            },
-            SearchAsync);
-    }
+                    var result = await ProductService.UpdateAsync(ProductForm.ToEntity(form), CancellationToken.None);
+                    NotifyResult(result, "更新しました", duplicate: DuplicateMessage, invalid: ReferenceInvalidMessage);
+                    if (result.Status == DataWriteStatus.Success)
+                    {
+                        await SaveImageAsync(entity.Id, form);
+                    }
+                },
+                SearchAsync);
+        });
 
     // 画像は商品を保存できたときだけ反映する (選び直しがなければ何もしない)
     private async Task SaveImageAsync(Guid id, ProductForm form)
     {
         var result = form.NewImage is { } image
-            ? await ProductService.SaveImageAsync(id, image, ApiRoutes.ProductImage(id), CancellationToken)
-            : form.RemoveImage ? await ProductService.DeleteImageAsync(id, CancellationToken) : null;
+            ? await ProductService.SaveImageAsync(id, image, ApiRoutes.ProductImage(id), CancellationToken.None)
+            : form.RemoveImage ? await ProductService.DeleteImageAsync(id, CancellationToken.None) : null;
         if ((result is not null) && (result.Status != DataWriteStatus.Success))
         {
             Snackbar.AddError("画像を保存できませんでした");
@@ -138,23 +140,25 @@ public sealed partial class ProductsPage
     }
 
     // 取込はマスタの書き込みなので管理者だけ (ボタンを管理者だけに出す)
-    private async Task ImportAsync()
-    {
-        var reference = await DialogService.ShowAsync<ProductImportDialog>(string.Empty, Styles.LargeDialog);
-        if (await reference.Result is { Canceled: false, Data: ProductImportResult result })
+    private Task ImportAsync() =>
+        RunAsync(async () =>
         {
-            Snackbar.AddSuccess($"取り込みました (新規 {result.InsertCount} 件 / 更新 {result.UpdateCount} 件)");
-            await SearchAsync();
-        }
-    }
+            var reference = await DialogService.ShowAsync<ProductImportDialog>(string.Empty, Styles.LargeDialog);
+            if (await reference.Result is { Canceled: false, Data: ProductImportResult result })
+            {
+                Snackbar.AddSuccess($"取り込みました (新規 {result.InsertCount} 件 / 更新 {result.UpdateCount} 件)");
+                await SearchAsync();
+            }
+        });
 
-    private async Task DeleteAsync(ProductEntity entity)
-    {
-        if (!await ConfirmDeleteAsync(entity.Name))
+    private Task DeleteAsync(ProductEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await ConfirmDeleteAsync(entity.Name))
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await ProductService.DeleteAsync(entity.Id, CancellationToken), "削除しました"), SearchAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await ProductService.DeleteAsync(entity.Id, CancellationToken.None), "削除しました"), SearchAsync);
+        });
 }

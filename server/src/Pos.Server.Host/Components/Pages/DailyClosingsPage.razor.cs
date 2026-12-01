@@ -106,39 +106,40 @@ public sealed partial class DailyClosingsPage
     //--------------------------------------------------------------------------------
 
     // 内容を確認するダイアログで [締める] / [締めを解除] を選んだら実行する
-    private async Task OnRowClick(DataGridRowClickEventArgs<DailyClosingDayView> args)
-    {
-        var reference = await DialogService.ShowAsync<DailyClosingDialog>(
-            string.Empty,
-            new DialogParameters
+    private Task OnRowClick(DataGridRowClickEventArgs<DailyClosingDayView> args) =>
+        RunAsync(async () =>
+        {
+            var reference = await DialogService.ShowAsync<DailyClosingDialog>(
+                string.Empty,
+                new DialogParameters
+                {
+                    { nameof(DailyClosingDialog.StoreId), args.Item.StoreId },
+                    { nameof(DailyClosingDialog.BusinessDate), args.Item.BusinessDate },
+                    { nameof(DailyClosingDialog.Names), names }
+                },
+                Styles.LargeDialog);
+            var result = await reference.Result;
+            if (result is not { Canceled: false, Data: DailyClosingDialogResult selected })
             {
-                { nameof(DailyClosingDialog.StoreId), args.Item.StoreId },
-                { nameof(DailyClosingDialog.BusinessDate), args.Item.BusinessDate },
-                { nameof(DailyClosingDialog.Names), names }
-            },
-            Styles.LargeDialog);
-        var result = await reference.Result;
-        if (result is not { Canceled: false, Data: DailyClosingDialogResult selected })
-        {
-            return;
-        }
+                return;
+            }
 
-        if (selected.Action == DailyClosingDialogAction.Close)
-        {
-            await CloseAsync(selected.Day);
-        }
-        else
-        {
-            await ReopenAsync(selected.Day);
-        }
-    }
+            if (selected.Action == DailyClosingDialogAction.Close)
+            {
+                await CloseAsync(selected.Day);
+            }
+            else
+            {
+                await ReopenAsync(selected.Day);
+            }
+        });
 
     private Task CloseAsync(DailyClosingDayView day) =>
-        RunAsync(async () =>
+        WriteAsync(async () =>
         {
             // 締めた人はログイン中のアカウント (認証を無効にしてログインしていなければ記録しない)
             var closedBy = AuthClaims.AccountOf((await AuthenticationState).User)?.Name;
-            Notify(await DailyClosingService.CloseAsync(day.StoreId, day.BusinessDate, closedBy, CancellationToken), $"{names.Store(day.StoreId)} {day.BusinessDate.ToDateText()} を締めました");
+            Notify(await DailyClosingService.CloseAsync(day.StoreId, day.BusinessDate, closedBy, CancellationToken.None), $"{names.Store(day.StoreId)} {day.BusinessDate.ToDateText()} を締めました");
         }, SearchAsync);
 
     // 締めの解除は管理者だけ (ダイアログのボタンを管理者だけに出す)
@@ -149,9 +150,9 @@ public sealed partial class DailyClosingsPage
             return;
         }
 
-        await RunAsync(async () =>
+        await WriteAsync(async () =>
         {
-            if (await DailyClosingService.ReopenAsync(day.Id!.Value, CancellationToken))
+            if (await DailyClosingService.ReopenAsync(day.Id!.Value, CancellationToken.None))
             {
                 Snackbar.AddSuccess("締めを解除しました");
             }

@@ -122,7 +122,7 @@ public sealed partial class OrdersPage
         return SearchAsync();
     }
 
-    private Task OnRowClick(DataGridRowClickEventArgs<OrderDetailView> args) => ShowOrderAsync(args.Item.Order.Id);
+    private Task OnRowClick(DataGridRowClickEventArgs<OrderDetailView> args) => RunAsync(() => ShowOrderAsync(args.Item.Order.Id));
 
     //--------------------------------------------------------------------------------
     // Order
@@ -152,7 +152,7 @@ public sealed partial class OrdersPage
                 await EditAsync(selected.Order);
                 break;
             case OrderDialogAction.Arrive:
-                await RunAsync(async () => Notify(await OrderService.ArriveAsync(order.Id, CancellationToken), $"{order.OrderNo} を引き渡し待ちにしました"), SearchAsync);
+                await WriteAsync(async () => Notify(await OrderService.ArriveAsync(order.Id, CancellationToken.None), $"{order.OrderNo} を引き渡し待ちにしました"), SearchAsync);
                 break;
             case OrderDialogAction.Cancel:
                 await CancelAsync(selected.Order);
@@ -163,16 +163,17 @@ public sealed partial class OrdersPage
         }
     }
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<OrderEditDialog, OrderForm>("受注の登録", new OrderForm { StoreId = storeId }, Styles.LargeDialog);
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<OrderEditDialog, OrderForm>("受注の登録", new OrderForm { StoreId = storeId }, Styles.LargeDialog);
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => Notify(await OrderService.CreateAsync(OrderForm.ToDetail(form, Guid.CreateVersion7()), CancellationToken), "登録しました"), SearchAsync);
-    }
+            await WriteAsync(async () => Notify(await OrderService.CreateAsync(OrderForm.ToDetail(form, Guid.CreateVersion7()), CancellationToken.None), "登録しました"), SearchAsync);
+        });
 
     private async Task EditAsync(OrderDetailView detail)
     {
@@ -183,7 +184,7 @@ public sealed partial class OrdersPage
             return;
         }
 
-        await RunAsync(async () => Notify(await OrderService.UpdateAsync(detail.Order.Id, OrderForm.ToParameter(form), CancellationToken), "変更しました"), SearchAsync);
+        await WriteAsync(async () => Notify(await OrderService.UpdateAsync(detail.Order.Id, OrderForm.ToParameter(form), CancellationToken.None), "変更しました"), SearchAsync);
     }
 
     private async Task CancelAsync(OrderDetailView detail)
@@ -193,7 +194,7 @@ public sealed partial class OrdersPage
             return;
         }
 
-        await RunAsync(async () => Notify(await OrderService.CancelAsync(detail.Order.Id, null, CancellationToken), "キャンセルしました"), SearchAsync);
+        await WriteAsync(async () => Notify(await OrderService.CancelAsync(detail.Order.Id, null, CancellationToken.None), "キャンセルしました"), SearchAsync);
     }
 
     private async Task ShowTransactionAsync(Guid transactionId)

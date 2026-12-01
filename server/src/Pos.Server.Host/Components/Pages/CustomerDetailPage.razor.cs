@@ -55,44 +55,47 @@ public sealed partial class CustomerDetailPage
 
     private string StaffName(Guid? staffId) => staffId is null ? string.Empty : staffNames.GetValueOrDefault(staffId.Value, "-");
 
-    private async Task EditAsync()
-    {
-        var form = await ShowEditDialogAsync<CustomerEditDialog, CustomerForm>("顧客編集", CustomerForm.ToForm(customer!));
-        if (form is null)
+    private Task EditAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
-
-        await RunAsync(async () => NotifyResult(await CustomerService.UpdateAsync(CustomerForm.ToEntity(form), CancellationToken), "更新しました", duplicate: "会員番号が重複しています"), LoadAsync);
-    }
-
-    private async Task DeleteAsync()
-    {
-        if (!await ConfirmDeleteAsync(customer!.Name))
-        {
-            return;
-        }
-
-        await RunAsync(async () =>
-        {
-            var status = await CustomerService.DeleteAsync(Id, CancellationToken);
-            NotifyResult(status, "削除しました");
-            if (status == DataWriteStatus.Success)
+            var form = await ShowEditDialogAsync<CustomerEditDialog, CustomerForm>("顧客編集", CustomerForm.ToForm(customer!));
+            if (form is null)
             {
-                Navigation.NavigateTo("customers");
+                return;
             }
+
+            await WriteAsync(async () => NotifyResult(await CustomerService.UpdateAsync(CustomerForm.ToEntity(form), CancellationToken.None), "更新しました", duplicate: "会員番号が重複しています"), LoadAsync);
         });
-    }
+
+    private Task DeleteAsync() =>
+        RunAsync(async () =>
+        {
+            if (!await ConfirmDeleteAsync(customer!.Name))
+            {
+                return;
+            }
+
+            await WriteAsync(async () =>
+            {
+                var status = await CustomerService.DeleteAsync(Id, CancellationToken.None);
+                NotifyResult(status, "削除しました");
+                if (status == DataWriteStatus.Success)
+                {
+                    Navigation.NavigateTo("customers");
+                }
+            });
+        });
 
     // 手動調整 (Adjust 履歴を作り、残高を加減算する)
-    private async Task AdjustPointsAsync()
-    {
-        var form = await ShowEditDialogAsync<PointAdjustDialog, PointAdjustForm>("ポイント調整", new PointAdjustForm(), Styles.SmallDialog);
-        if (form is null)
+    private Task AdjustPointsAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<PointAdjustDialog, PointAdjustForm>("ポイント調整", new PointAdjustForm(), Styles.SmallDialog);
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await CustomerService.AdjustPointsAsync(Id, form.Points, form.Reason, form.StaffId ?? Guid.Empty, CancellationToken), "ポイントを調整しました", invalid: "担当が見つかりません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await CustomerService.AdjustPointsAsync(Id, form.Points, form.Reason, form.StaffId ?? Guid.Empty, CancellationToken.None), "ポイントを調整しました", invalid: "担当が見つかりません"), LoadAsync);
+        });
 }

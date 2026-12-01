@@ -24,35 +24,38 @@ public sealed partial class SuppliersPage
             items = await SupplierService.QueryListAsync(includeDeleted, CancellationToken);
         });
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<SupplierEditDialog, SupplierForm>("仕入先追加", new SupplierForm());
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<SupplierEditDialog, SupplierForm>("仕入先追加", new SupplierForm());
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await SupplierService.InsertAsync(SupplierForm.ToEntity(form), CancellationToken), "追加しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await SupplierService.InsertAsync(SupplierForm.ToEntity(form), CancellationToken.None), "追加しました"), LoadAsync);
+        });
 
-    private async Task EditAsync(SupplierEntity entity)
-    {
-        var form = await ShowEditDialogAsync<SupplierEditDialog, SupplierForm>("仕入先編集", SupplierForm.ToForm(entity));
-        if (form is null)
+    private Task EditAsync(SupplierEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<SupplierEditDialog, SupplierForm>("仕入先編集", SupplierForm.ToForm(entity));
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await SupplierService.UpdateAsync(SupplierForm.ToEntity(form), CancellationToken), "更新しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await SupplierService.UpdateAsync(SupplierForm.ToEntity(form), CancellationToken.None), "更新しました"), LoadAsync);
+        });
 
-    private async Task DeleteAsync(SupplierEntity entity)
-    {
-        if (!await ConfirmDeleteAsync(entity.Name))
+    private Task DeleteAsync(SupplierEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await ConfirmDeleteAsync(entity.Name))
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await SupplierService.DeleteAsync(entity.Id, CancellationToken), "削除しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await SupplierService.DeleteAsync(entity.Id, CancellationToken.None), "削除しました"), LoadAsync);
+        });
 }

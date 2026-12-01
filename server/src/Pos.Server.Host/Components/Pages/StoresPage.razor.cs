@@ -24,35 +24,38 @@ public sealed partial class StoresPage
             items = await StoreService.QueryAllAsync(includeDeleted, CancellationToken);
         });
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<StoreEditDialog, StoreForm>("店舗追加", new StoreForm());
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<StoreEditDialog, StoreForm>("店舗追加", new StoreForm());
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await StoreService.InsertAsync(StoreForm.ToEntity(form), CancellationToken), "追加しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await StoreService.InsertAsync(StoreForm.ToEntity(form), CancellationToken.None), "追加しました"), LoadAsync);
+        });
 
-    private async Task EditAsync(StoreEntity entity)
-    {
-        var form = await ShowEditDialogAsync<StoreEditDialog, StoreForm>("店舗編集", StoreForm.ToForm(entity));
-        if (form is null)
+    private Task EditAsync(StoreEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<StoreEditDialog, StoreForm>("店舗編集", StoreForm.ToForm(entity));
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await StoreService.UpdateAsync(StoreForm.ToEntity(form), CancellationToken), "更新しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await StoreService.UpdateAsync(StoreForm.ToEntity(form), CancellationToken.None), "更新しました"), LoadAsync);
+        });
 
-    private async Task DeleteAsync(StoreEntity entity)
-    {
-        if (!await ConfirmDeleteAsync(entity.Name))
+    private Task DeleteAsync(StoreEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await ConfirmDeleteAsync(entity.Name))
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await StoreService.DeleteAsync(entity.Id, CancellationToken), "削除しました", inUse: "端末または在庫がある店舗は削除できません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await StoreService.DeleteAsync(entity.Id, CancellationToken.None), "削除しました", inUse: "端末または在庫がある店舗は削除できません"), LoadAsync);
+        });
 }

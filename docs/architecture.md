@@ -54,7 +54,7 @@ example-maui-pos/
 │  │  ├─ Pos.Server.Core/            Accessors (SQL) / Models (Entity / Views / Parameters) / Services
 │  │  └─ Pos.Server.Host/            Minimal API + Blazor (MudBlazor) ホスト
 │  ├─ tests/
-│  │  ├─ Pos.Server.UnitTests/       bUnit (PageComponentBase / NavMenu / Login / TerminalPairingDialog など)、フォーム変換と CSV 取込の読み取りの単体テスト
+│  │  ├─ Pos.Server.UnitTests/       bUnit (AppPageBase / NavMenu / Login / TerminalPairingDialog など)、フォーム変換と CSV 取込の読み取りの単体テスト
 │  │  └─ Pos.Server.IntegrationTests/ WebApplicationFactory による API・Accessor・起動処理 (スキーマと初期データ)・変更の通知・計測のテスト (SQLite 一時ファイル)
 │  └─ tools/
 │     └─ Pos.Server.SampleData/      サンプル取引の生成ツール (API 経由、§6)
@@ -207,7 +207,7 @@ Models/Import/                       取込の行 (ProductImportRow: 見出し�
 Components/
   App.razor, Routes.razor, _Imports.razor
   AppComponentBase.cs                Disposable をまとめて破棄するコンポーネントの基底
-  PageComponentBase.cs               ページの基底 (読み込み / 実行 / エラー / 確認 / 編集ダイアログ、DataWriteStatus / DataWriteResult の通知)
+  AppPageBase.cs                     ページの基底 (読み込み / 実行 / エラー / 確認 / 編集ダイアログ、DataWriteStatus / DataWriteResult の通知)
   Layout/ (MainLayout, NavMenu (MudNavGroup。現在の URL のグループを開く), EmptyLayout, ReconnectModal)
   Pages/  Home (S-01), SalesSummaryPage (S-10), ProductSalesPage (S-11), TransactionsPage (S-20), OrdersPage (S-91), ShiftsPage (S-30), DailyClosingsPage (S-90), InventoryPage (S-40),
           InventoryChangesPage (S-42), PurchaseOrdersPage (S-48), AdjustmentReasonsPage (S-44), InventoryReceiptsPage (S-45), InventoryTransfersPage (S-46), SuppliersPage (S-47),

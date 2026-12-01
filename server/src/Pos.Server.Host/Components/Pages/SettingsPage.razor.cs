@@ -33,16 +33,17 @@ public sealed partial class SettingsPage
             settings = entity is null ? new SettingsForm() : ToForm(entity);
         });
 
-    private async Task SaveAsync()
-    {
-        await Form.ValidateAsync();
-        if (!Form.IsValid)
+    private Task SaveAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            await Form.ValidateAsync();
+            if (!Form.IsValid)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await SettingsService.UpdateAsync(ToEntity(settings), CancellationToken), "保存しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await SettingsService.UpdateAsync(ToEntity(settings), CancellationToken.None), "保存しました"), LoadAsync);
+        });
 
     // Entity ↔ フォーム (サーバ付与項目はサービスが設定する)
     [Mapper]

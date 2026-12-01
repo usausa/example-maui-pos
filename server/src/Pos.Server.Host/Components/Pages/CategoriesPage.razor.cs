@@ -42,36 +42,39 @@ public sealed partial class CategoriesPage
 
     private IReadOnlyList<CategoryEntity> Parents => items.Where(static x => x.ParentId is null).ToList();
 
-    private async Task AddAsync(Guid? parentId)
-    {
-        var form = await ShowEditDialogAsync<CategoryEditDialog, CategoryForm>("部門追加", new CategoryForm { ParentId = parentId }, Styles.SmallDialog, p => p.Add(nameof(CategoryEditDialog.Parents), Parents));
-        if (form is null)
+    private Task AddAsync(Guid? parentId) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<CategoryEditDialog, CategoryForm>("部門追加", new CategoryForm { ParentId = parentId }, Styles.SmallDialog, p => p.Add(nameof(CategoryEditDialog.Parents), Parents));
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await CategoryService.InsertAsync(CategoryForm.ToEntity(form), CancellationToken), "追加しました", invalid: "親部門が見つかりません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await CategoryService.InsertAsync(CategoryForm.ToEntity(form), CancellationToken.None), "追加しました", invalid: "親部門が見つかりません"), LoadAsync);
+        });
 
-    private async Task EditAsync(CategoryEntity entity)
-    {
-        var form = await ShowEditDialogAsync<CategoryEditDialog, CategoryForm>("部門編集", CategoryForm.ToForm(entity), Styles.SmallDialog, p => p.Add(nameof(CategoryEditDialog.Parents), Parents));
-        if (form is null)
+    private Task EditAsync(CategoryEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<CategoryEditDialog, CategoryForm>("部門編集", CategoryForm.ToForm(entity), Styles.SmallDialog, p => p.Add(nameof(CategoryEditDialog.Parents), Parents));
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await CategoryService.UpdateAsync(CategoryForm.ToEntity(form), CancellationToken), "更新しました", invalid: "親部門に自分自身か、見つからない部門は指定できません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await CategoryService.UpdateAsync(CategoryForm.ToEntity(form), CancellationToken.None), "更新しました", invalid: "親部門に自分自身か、見つからない部門は指定できません"), LoadAsync);
+        });
 
     // 商品または子部門がある部門は削除できない
-    private async Task DeleteAsync(CategoryEntity entity)
-    {
-        if (!await ConfirmDeleteAsync(entity.Name))
+    private Task DeleteAsync(CategoryEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await ConfirmDeleteAsync(entity.Name))
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await CategoryService.DeleteAsync(entity.Id, CancellationToken), "削除しました", inUse: "商品または子部門がある部門は削除できません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await CategoryService.DeleteAsync(entity.Id, CancellationToken.None), "削除しました", inUse: "商品または子部門がある部門は削除できません"), LoadAsync);
+        });
 }

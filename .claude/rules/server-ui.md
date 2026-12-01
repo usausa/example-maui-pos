@@ -17,11 +17,12 @@ paths:
 - 管理者だけの画面は `[Authorize(Policy = Policies.Administrator)]` を付ける
 - 管理者だけの操作のボタンは `<AuthorizeView Policy="@Policies.Administrator">` で囲み (行の中は `Context="auth"`)、同じ操作の API のポリシーと揃える
 - ページはログイン中のアカウントを `[CascadingParameter] Task<AuthenticationState>` から読む
-- 対話型のページは `PageComponentBase` を継承する (読み書きのない `AccessDenied` は除く)
-- 読み込みは `LoadAsync`、表 (`MudDataGrid` の `ServerData`) は `LoadGridAsync`、書き込みは `RunAsync(操作, 再読み込み)` で行う
-- Service には `CancellationToken` を渡す (表は `ServerData` が渡すもの)
+- 対話型のページは `AppPageBase` を継承する (読み書きのない `AccessDenied` は除く)
+- 読み込みは `LoadAsync`、表 (`MudDataGrid` の `ServerData`) は `LoadGridAsync`、書き込みは `WriteAsync(操作, 再読み込み)` で行う
+- 書き込みに進む画面のハンドラ (ボタン、行のクリック) は処理を `RunAsync` で包み、ダイアログを開くところから処理中の重ねた呼び出しを断る。ほかのメソッドから呼ぶメソッドは包まない (中で 2 回目として断られるため)
+- 読み込みの Service には `CancellationToken` を渡し (表は `ServerData` が渡すもの)、書き込みの Service には `CancellationToken.None` を渡す (回線が切れても書き込みを途中で止めない)
 - 書き込みの結果は、マスタ (`DataWriteStatus`) は `NotifyResult` で、Service 固有の結果 (`XxxResult`) はページの `Notify(XxxResult, 成功の文言)` で表示する
-- `LoadAsync`、`LoadGridAsync`、`RunAsync` は受けた例外をバナーに出してログに記録するので、ページで重ねて記録しない
+- `LoadAsync`、`LoadGridAsync`、`WriteAsync` は受けた例外をバナーに出してログに記録するので、ページで重ねて記録しない
 - 変更の通知 (`ChangeNotificationService`) を購読する画面は、イベントの中で読み込まず、タイマを再設定して `InvokeAsync` で再読み込みする
 - 変更の通知の購読は Dispose で解除する
 - CSV や PDF のダウンロード URL はページで組み立てず、`Application/Urls/ExportUrls` で作る
@@ -50,7 +51,7 @@ paths:
 - フォームと Entity の変換はフォームが持ち、`ToForm` と `ToEntity` にする
 - 明細を持つフォームは、詳細から `FromDetail` (出荷・受領の確認は `FromReceipt`、`FromTransfer`) で作り、`ToParameter`、`ToLines`、`ToDetail`、`ToQuantities` で渡す
 - 詳細のダイアログから操作 (編集、取消など) を始めるときは、ダイアログが `XxxDialogResult` (`XxxDialogAction` と対象) を返して閉じ、操作はページが行う
-- ダイアログは書き込まずに結果を返し、書き込みはページが `RunAsync` で行う
+- ダイアログは書き込まずに結果を返し、書き込みはページが `WriteAsync` で行う
 - 例外として、商品の取込のダイアログは、プレビューと反映をダイアログの中で行う
 - 詳細を読むダイアログは、`OnInitializedAsync` で `CancellationToken.None` を渡して読む
 - 詳細を読むダイアログは、読み込みの間 `MudProgressLinear` を出す (空の表示を先に出さない)

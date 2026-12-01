@@ -104,7 +104,7 @@ Service の書き込みのメソッド名は次にする。
 | --- | --- |
 | ページ (`XxxPage`) | `Components/Pages/` |
 | レイアウト | `Components/Layout/` |
-| ページ・コンポーネントの基底 (`PageComponentBase`、`AppComponentBase`) | `Components/` 直下 |
+| ページ・コンポーネントの基底 (`AppPageBase`、`AppComponentBase`) | `Components/` 直下 |
 | 画面の部品 (`StatusChip` など) | `Components/Controls/` |
 | ダイアログ (編集の `XxxEditDialog`、詳細や操作の `XxxDialog`)、その基底 (`EditDialogBase<TForm>`) と `IDialogService` の拡張 | `Components/Dialogs/` |
 | razor 表示用の加工 (`ViewHelper` = 部品の文言と色、`ViewExtensions` = 書式の拡張メソッド) | `Application/` |

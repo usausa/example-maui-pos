@@ -24,35 +24,38 @@ public sealed partial class DiscountsPage
             items = await DiscountService.QueryListAsync(null, includeDeleted, CancellationToken);
         });
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<DiscountEditDialog, DiscountForm>("値引追加", new DiscountForm());
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<DiscountEditDialog, DiscountForm>("値引追加", new DiscountForm());
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await DiscountService.InsertAsync(DiscountForm.ToEntity(form), CancellationToken), "追加しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await DiscountService.InsertAsync(DiscountForm.ToEntity(form), CancellationToken.None), "追加しました"), LoadAsync);
+        });
 
-    private async Task EditAsync(DiscountEntity entity)
-    {
-        var form = await ShowEditDialogAsync<DiscountEditDialog, DiscountForm>("値引編集", DiscountForm.ToForm(entity));
-        if (form is null)
+    private Task EditAsync(DiscountEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<DiscountEditDialog, DiscountForm>("値引編集", DiscountForm.ToForm(entity));
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await DiscountService.UpdateAsync(DiscountForm.ToEntity(form), CancellationToken), "更新しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await DiscountService.UpdateAsync(DiscountForm.ToEntity(form), CancellationToken.None), "更新しました"), LoadAsync);
+        });
 
-    private async Task DeleteAsync(DiscountEntity entity)
-    {
-        if (!await ConfirmDeleteAsync(entity.Name))
+    private Task DeleteAsync(DiscountEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await ConfirmDeleteAsync(entity.Name))
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await DiscountService.DeleteAsync(entity.Id, CancellationToken), "削除しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await DiscountService.DeleteAsync(entity.Id, CancellationToken.None), "削除しました"), LoadAsync);
+        });
 }

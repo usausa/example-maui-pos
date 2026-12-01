@@ -32,47 +32,51 @@ public sealed partial class StaffPage
             items = await StaffService.QueryAllAsync(includeDeleted, CancellationToken);
         });
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<StaffEditDialog, StaffForm>("スタッフ追加", new StaffForm());
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<StaffEditDialog, StaffForm>("スタッフ追加", new StaffForm());
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await StaffService.InsertAsync(StaffForm.ToEntity(form), CancellationToken), "追加しました", invalid: "店舗が見つかりません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await StaffService.InsertAsync(StaffForm.ToEntity(form), CancellationToken.None), "追加しました", invalid: "店舗が見つかりません"), LoadAsync);
+        });
 
-    private async Task EditAsync(StaffEntity entity)
-    {
-        var form = await ShowEditDialogAsync<StaffEditDialog, StaffForm>("スタッフ編集", StaffForm.ToForm(entity));
-        if (form is null)
+    private Task EditAsync(StaffEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<StaffEditDialog, StaffForm>("スタッフ編集", StaffForm.ToForm(entity));
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await StaffService.UpdateAsync(StaffForm.ToEntity(form), CancellationToken), "更新しました", invalid: "店舗が見つかりません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await StaffService.UpdateAsync(StaffForm.ToEntity(form), CancellationToken.None), "更新しました", invalid: "店舗が見つかりません"), LoadAsync);
+        });
 
     // PIN がないスタッフは端末で担当に選べない
-    private async Task SetPinAsync(StaffEntity entity)
-    {
-        var form = await ShowEditDialogAsync<StaffPinDialog, StaffPinForm>("PIN 設定", new StaffPinForm { Id = entity.Id, Name = entity.Name, Version = entity.Version }, Styles.SmallDialog);
-        if (form is null)
+    private Task SetPinAsync(StaffEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<StaffPinDialog, StaffPinForm>("PIN 設定", new StaffPinForm { Id = entity.Id, Name = entity.Name, Version = entity.Version }, Styles.SmallDialog);
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await StaffService.UpdatePinAsync(form.Id, form.Pin, form.Version, CancellationToken), "PIN を設定しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await StaffService.UpdatePinAsync(form.Id, form.Pin, form.Version, CancellationToken.None), "PIN を設定しました"), LoadAsync);
+        });
 
-    private async Task DeleteAsync(StaffEntity entity)
-    {
-        if (!await ConfirmDeleteAsync(entity.Name))
+    private Task DeleteAsync(StaffEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await ConfirmDeleteAsync(entity.Name))
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await StaffService.DeleteAsync(entity.Id, CancellationToken), "削除しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await StaffService.DeleteAsync(entity.Id, CancellationToken.None), "削除しました"), LoadAsync);
+        });
 }

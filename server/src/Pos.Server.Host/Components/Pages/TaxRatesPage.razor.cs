@@ -24,35 +24,38 @@ public sealed partial class TaxRatesPage
             items = await TaxRateService.QueryListAsync(null, includeDeleted, CancellationToken);
         });
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<TaxRateEditDialog, TaxRateForm>("税率追加", new TaxRateForm());
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<TaxRateEditDialog, TaxRateForm>("税率追加", new TaxRateForm());
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await TaxRateService.InsertAsync(TaxRateForm.ToEntity(form), CancellationToken), "追加しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await TaxRateService.InsertAsync(TaxRateForm.ToEntity(form), CancellationToken.None), "追加しました"), LoadAsync);
+        });
 
-    private async Task EditAsync(TaxRateEntity entity)
-    {
-        var form = await ShowEditDialogAsync<TaxRateEditDialog, TaxRateForm>("税率編集", TaxRateForm.ToForm(entity));
-        if (form is null)
+    private Task EditAsync(TaxRateEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<TaxRateEditDialog, TaxRateForm>("税率編集", TaxRateForm.ToForm(entity));
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await TaxRateService.UpdateAsync(TaxRateForm.ToEntity(form), CancellationToken), "更新しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await TaxRateService.UpdateAsync(TaxRateForm.ToEntity(form), CancellationToken.None), "更新しました"), LoadAsync);
+        });
 
-    private async Task DeleteAsync(TaxRateEntity entity)
-    {
-        if (!await ConfirmDeleteAsync(entity.Name))
+    private Task DeleteAsync(TaxRateEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await ConfirmDeleteAsync(entity.Name))
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await TaxRateService.DeleteAsync(entity.Id, CancellationToken), "削除しました", inUse: "使用中の商品がある税率は削除できません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await TaxRateService.DeleteAsync(entity.Id, CancellationToken.None), "削除しました", inUse: "使用中の商品がある税率は削除できません"), LoadAsync);
+        });
 }

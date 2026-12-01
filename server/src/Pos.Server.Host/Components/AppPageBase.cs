@@ -9,7 +9,7 @@ using Pos.Server.Models;
 using Pos.Server.Services;
 
 // ページの基底: 読み込み・実行の状態、エラー表示、書き込み結果の通知、確認ダイアログ、編集ダイアログの呼び出し
-public abstract class PageComponentBase : AppComponentBase
+public abstract class AppPageBase : AppComponentBase
 {
     // 管理画面で「全件」を読むときの上限
     protected const int ListLimit = 1000;
@@ -20,7 +20,7 @@ public abstract class PageComponentBase : AppComponentBase
     private string? gridError;
 
     [Inject]
-    public required ILogger<PageComponentBase> Logger { get; set; }
+    public required ILogger<AppPageBase> Logger { get; set; }
 
     [Inject]
     public required ISnackbar Snackbar { get; set; }
@@ -32,11 +32,13 @@ public abstract class PageComponentBase : AppComponentBase
 
     protected bool IsRunning { get; private set; }
 
-    protected bool IsBusy => IsLoading || IsRunning;
+    protected bool Busy { get; private set; }
+
+    protected bool IsBusy => IsLoading || IsRunning || Busy;
 
     protected string? ErrorMessage { get; set; }
 
-    // 回線が切れたら実行中の処理を止める
+    // 回線が切れたら読み込みを止める (書き込みには渡さず、途中で止めない)
     protected CancellationToken CancellationToken => (cancellation ??= new CancellationTokenSource()).Token;
 
     protected override void Dispose(bool disposing)
@@ -98,7 +100,7 @@ public abstract class PageComponentBase : AppComponentBase
     }
 
     // 書き込み。失敗はバナーに出して記録し、終わったら再読み込みする
-    protected async Task RunAsync(Func<Task> operation, Func<Task>? reload = null)
+    protected async Task WriteAsync(Func<Task> operation, Func<Task>? reload = null)
     {
         IsRunning = true;
         ErrorMessage = null;
@@ -169,5 +171,23 @@ public abstract class PageComponentBase : AppComponentBase
         var reference = await DialogService.ShowAsync<TDialog>(string.Empty, parameters, options ?? Styles.MediumDialog);
         var result = await reference.Result;
         return (result is { Canceled: false }) ? (TForm)result.Data! : null;
+    }
+
+    protected async Task RunAsync(Func<Task> action)
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        Busy = true;
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            Busy = false;
+        }
     }
 }

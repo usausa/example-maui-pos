@@ -94,20 +94,21 @@ public sealed partial class InventoryPage
     //--------------------------------------------------------------------------------
 
     // 棚卸・調整の登録
-    private async Task RegisterChangeAsync()
-    {
-        var form = await ShowEditDialogAsync<InventoryChangeDialog, InventoryChangeForm>("棚卸・調整", new InventoryChangeForm { StoreId = storeId });
-        if (form is null)
+    private Task RegisterChangeAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<InventoryChangeDialog, InventoryChangeForm>("棚卸・調整", new InventoryChangeForm { StoreId = storeId });
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () =>
-        {
-            var parameter = InventoryChangeForm.ToParameter(form);
-            parameter.Id = Guid.CreateVersion7();
-            var change = await InventoryService.ApplyChangeAsync(parameter, CancellationToken);
-            Snackbar.AddSuccess($"登録しました ({form.Product!.Name}: {change.QuantityDelta.ToQuantityText()} → 在庫 {change.QuantityAfter.ToQuantityText()})");
-        }, SearchAsync);
-    }
+            await WriteAsync(async () =>
+            {
+                var parameter = InventoryChangeForm.ToParameter(form);
+                parameter.Id = Guid.CreateVersion7();
+                var change = await InventoryService.ApplyChangeAsync(parameter, CancellationToken.None);
+                Snackbar.AddSuccess($"登録しました ({form.Product!.Name}: {change.QuantityDelta.ToQuantityText()} → 在庫 {change.QuantityAfter.ToQuantityText()})");
+            }, SearchAsync);
+        });
 }

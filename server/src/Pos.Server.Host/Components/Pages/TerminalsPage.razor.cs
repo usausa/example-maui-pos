@@ -41,71 +41,76 @@ public sealed partial class TerminalsPage
             items = await TerminalService.QueryAllAsync(includeDeleted, CancellationToken);
         });
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<TerminalEditDialog, TerminalForm>("端末追加", new TerminalForm());
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<TerminalEditDialog, TerminalForm>("端末追加", new TerminalForm());
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await TerminalService.InsertAsync(TerminalForm.ToEntity(form), CancellationToken), "追加しました", duplicate: "端末番号が重複しています", invalid: "店舗が見つかりません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await TerminalService.InsertAsync(TerminalForm.ToEntity(form), CancellationToken.None), "追加しました", duplicate: "端末番号が重複しています", invalid: "店舗が見つかりません"), LoadAsync);
+        });
 
-    private async Task EditAsync(TerminalEntity entity)
-    {
-        var form = await ShowEditDialogAsync<TerminalEditDialog, TerminalForm>("端末編集", TerminalForm.ToForm(entity));
-        if (form is null)
+    private Task EditAsync(TerminalEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<TerminalEditDialog, TerminalForm>("端末編集", TerminalForm.ToForm(entity));
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await TerminalService.UpdateAsync(TerminalForm.ToEntity(form), CancellationToken), "更新しました", duplicate: "端末番号が重複しています", invalid: "店舗が見つかりません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await TerminalService.UpdateAsync(TerminalForm.ToEntity(form), CancellationToken.None), "更新しました", duplicate: "端末番号が重複しています", invalid: "店舗が見つかりません"), LoadAsync);
+        });
 
-    private async Task DeleteAsync(TerminalEntity entity)
-    {
-        if (!await ConfirmDeleteAsync(entity.Name))
+    private Task DeleteAsync(TerminalEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await ConfirmDeleteAsync(entity.Name))
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await TerminalService.DeleteAsync(entity.Id, CancellationToken), "削除しました", inUse: "開設中のシフトがある端末は削除できません"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await TerminalService.DeleteAsync(entity.Id, CancellationToken.None), "削除しました", inUse: "開設中のシフトがある端末は削除できません"), LoadAsync);
+        });
 
     // 発行したコードは 10 分間、一度だけ使える。前の登録はペアリングが済むまで有効
-    private async Task IssuePairingCodeAsync(TerminalEntity entity)
-    {
-        TerminalPairingCode? code = null;
-        await RunAsync(async () => code = await TerminalTokenService.IssuePairingCodeAsync(entity.Id, CancellationToken));
-        if (code is null)
+    private Task IssuePairingCodeAsync(TerminalEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
-
-        await DialogService.ShowAsync<TerminalPairingDialog>(
-            string.Empty,
-            new DialogParameters
+            TerminalPairingCode? code = null;
+            await WriteAsync(async () => code = await TerminalTokenService.IssuePairingCodeAsync(entity.Id, CancellationToken.None));
+            if (code is null)
             {
-                { nameof(TerminalPairingDialog.Terminal), entity },
-                { nameof(TerminalPairingDialog.StoreName), StoreName(entity.StoreId) },
-                { nameof(TerminalPairingDialog.Code), code }
-            },
-            Styles.SmallDialog);
-    }
+                return;
+            }
+
+            await DialogService.ShowAsync<TerminalPairingDialog>(
+                string.Empty,
+                new DialogParameters
+                {
+                    { nameof(TerminalPairingDialog.Terminal), entity },
+                    { nameof(TerminalPairingDialog.StoreName), StoreName(entity.StoreId) },
+                    { nameof(TerminalPairingDialog.Code), code }
+                },
+                Styles.SmallDialog);
+        });
 
     // 解除した端末は次の通信で初期設定に戻る (端末の未送信のデータは再登録後に送る)
-    private async Task RevokeAsync(TerminalEntity entity)
-    {
-        if (!await DialogService.ShowConfirm("登録の解除", $"「{entity.Name}」の登録を解除しますか？ 端末は次の通信で初期設定に戻ります"))
+    private Task RevokeAsync(TerminalEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await DialogService.ShowConfirm("登録の解除", $"「{entity.Name}」の登録を解除しますか？ 端末は次の通信で初期設定に戻ります"))
+            {
+                return;
+            }
 
-        await RunAsync(async () =>
-        {
-            await TerminalTokenService.RevokeAsync(entity.Id, CancellationToken);
-            Snackbar.AddSuccess("登録を解除しました");
-        }, LoadAsync);
-    }
+            await WriteAsync(async () =>
+            {
+                await TerminalTokenService.RevokeAsync(entity.Id, CancellationToken.None);
+                Snackbar.AddSuccess("登録を解除しました");
+            }, LoadAsync);
+        });
 }

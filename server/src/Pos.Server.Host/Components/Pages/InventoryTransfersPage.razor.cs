@@ -103,7 +103,7 @@ public sealed partial class InventoryTransfersPage
         return SearchAsync();
     }
 
-    private Task OnRowClick(DataGridRowClickEventArgs<InventoryTransferDetailView> args) => ShowTransferAsync(args.Item.Transfer.Id);
+    private Task OnRowClick(DataGridRowClickEventArgs<InventoryTransferDetailView> args) => RunAsync(() => ShowTransferAsync(args.Item.Transfer.Id));
 
     //--------------------------------------------------------------------------------
     // Transfer
@@ -140,16 +140,17 @@ public sealed partial class InventoryTransfersPage
         }
     }
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<InventoryTransferEditDialog, InventoryTransferForm>("店舗間移動の依頼", new InventoryTransferForm { FromStoreId = storeId }, Styles.LargeDialog);
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<InventoryTransferEditDialog, InventoryTransferForm>("店舗間移動の依頼", new InventoryTransferForm { FromStoreId = storeId }, Styles.LargeDialog);
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => Notify(await InventoryTransferService.CreateAsync(form.FromStoreId!.Value, form.ToStoreId!.Value, form.Note, InventoryTransferForm.ToLines(form), CancellationToken), "依頼しました"), SearchAsync);
-    }
+            await WriteAsync(async () => Notify(await InventoryTransferService.CreateAsync(form.FromStoreId!.Value, form.ToStoreId!.Value, form.Note, InventoryTransferForm.ToLines(form), CancellationToken.None), "依頼しました"), SearchAsync);
+        });
 
     // 依頼の数で出荷する (出荷店の在庫が減る)
     private async Task ShipAsync(InventoryTransferDetailView detail)
@@ -169,7 +170,7 @@ public sealed partial class InventoryTransfersPage
             return;
         }
 
-        await RunAsync(async () => Notify(await InventoryTransferService.ShipAsync(detail.Transfer.Id, form.StaffId, null, CancellationToken), "出荷しました"), SearchAsync);
+        await WriteAsync(async () => Notify(await InventoryTransferService.ShipAsync(detail.Transfer.Id, form.StaffId, null, CancellationToken.None), "出荷しました"), SearchAsync);
     }
 
     // 届いた数を確かめて受領する (出荷と違う数は差として残る)
@@ -190,7 +191,7 @@ public sealed partial class InventoryTransfersPage
             return;
         }
 
-        await RunAsync(async () => Notify(await InventoryTransferService.ReceiveAsync(detail.Transfer.Id, form.StaffId, null, InventoryMovementForm.ToQuantities(form), CancellationToken), "受領しました"), SearchAsync);
+        await WriteAsync(async () => Notify(await InventoryTransferService.ReceiveAsync(detail.Transfer.Id, form.StaffId, null, InventoryMovementForm.ToQuantities(form), CancellationToken.None), "受領しました"), SearchAsync);
     }
 
     private async Task CancelAsync(InventoryTransferDetailView detail)
@@ -200,7 +201,7 @@ public sealed partial class InventoryTransfersPage
             return;
         }
 
-        await RunAsync(async () => Notify(await InventoryTransferService.CancelAsync(detail.Transfer.Id, CancellationToken), "キャンセルしました"), SearchAsync);
+        await WriteAsync(async () => Notify(await InventoryTransferService.CancelAsync(detail.Transfer.Id, CancellationToken.None), "キャンセルしました"), SearchAsync);
     }
 
     // 書き込みの結果 (業務ルール違反は API と同じ文言)

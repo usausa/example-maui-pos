@@ -120,7 +120,7 @@ public sealed partial class PurchaseOrdersPage
         return SearchAsync();
     }
 
-    private Task OnRowClick(DataGridRowClickEventArgs<PurchaseOrderDetailView> args) => ShowPurchaseOrderAsync(args.Item.PurchaseOrder.Id);
+    private Task OnRowClick(DataGridRowClickEventArgs<PurchaseOrderDetailView> args) => RunAsync(() => ShowPurchaseOrderAsync(args.Item.PurchaseOrder.Id));
 
     //--------------------------------------------------------------------------------
     // PurchaseOrder
@@ -157,16 +157,17 @@ public sealed partial class PurchaseOrdersPage
         }
     }
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<PurchaseOrderEditDialog, PurchaseOrderForm>("発注の作成", new PurchaseOrderForm { StoreId = storeId }, Styles.LargeDialog);
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<PurchaseOrderEditDialog, PurchaseOrderForm>("発注の作成", new PurchaseOrderForm { StoreId = storeId }, Styles.LargeDialog);
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => Notify(await PurchaseOrderService.CreateAsync(PurchaseOrderForm.ToEntity(form), PurchaseOrderForm.ToLines(form), CancellationToken), "下書きを作成しました"), SearchAsync);
-    }
+            await WriteAsync(async () => Notify(await PurchaseOrderService.CreateAsync(PurchaseOrderForm.ToEntity(form), PurchaseOrderForm.ToLines(form), CancellationToken.None), "下書きを作成しました"), SearchAsync);
+        });
 
     private async Task EditAsync(PurchaseOrderDetailView detail)
     {
@@ -176,7 +177,7 @@ public sealed partial class PurchaseOrdersPage
             return;
         }
 
-        await RunAsync(async () => Notify(await PurchaseOrderService.UpdateAsync(detail.PurchaseOrder.Id, PurchaseOrderForm.ToParameter(form), CancellationToken), "変更しました"), SearchAsync);
+        await WriteAsync(async () => Notify(await PurchaseOrderService.UpdateAsync(detail.PurchaseOrder.Id, PurchaseOrderForm.ToParameter(form), CancellationToken.None), "変更しました"), SearchAsync);
     }
 
     // 発注すると明細を写した入荷予定ができる (発注書は PDF で仕入先に送る)
@@ -188,7 +189,7 @@ public sealed partial class PurchaseOrdersPage
         }
 
         var account = AuthClaims.AccountOf((await AuthenticationState).User);
-        await RunAsync(async () => Notify(await PurchaseOrderService.OrderAsync(detail.PurchaseOrder.Id, account?.Name, CancellationToken), "発注しました"), SearchAsync);
+        await WriteAsync(async () => Notify(await PurchaseOrderService.OrderAsync(detail.PurchaseOrder.Id, account?.Name, CancellationToken.None), "発注しました"), SearchAsync);
     }
 
     private async Task CancelAsync(PurchaseOrderDetailView detail)
@@ -201,7 +202,7 @@ public sealed partial class PurchaseOrdersPage
             return;
         }
 
-        await RunAsync(async () => Notify(await PurchaseOrderService.CancelAsync(detail.PurchaseOrder.Id, CancellationToken), "キャンセルしました"), SearchAsync);
+        await WriteAsync(async () => Notify(await PurchaseOrderService.CancelAsync(detail.PurchaseOrder.Id, CancellationToken.None), "キャンセルしました"), SearchAsync);
     }
 
     // 書き込みの結果 (業務ルール違反は API と同じ文言)

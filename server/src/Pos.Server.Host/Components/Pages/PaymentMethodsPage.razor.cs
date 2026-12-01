@@ -24,35 +24,38 @@ public sealed partial class PaymentMethodsPage
             items = await PaymentMethodService.QueryListAsync(null, includeDeleted, CancellationToken);
         });
 
-    private async Task AddAsync()
-    {
-        var form = await ShowEditDialogAsync<PaymentMethodEditDialog, PaymentMethodForm>("支払方法追加", new PaymentMethodForm());
-        if (form is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<PaymentMethodEditDialog, PaymentMethodForm>("支払方法追加", new PaymentMethodForm());
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await PaymentMethodService.InsertAsync(PaymentMethodForm.ToEntity(form), CancellationToken), "追加しました", invalid: "ポイント・前受金の支払方法は 1 件だけ有効にできます"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await PaymentMethodService.InsertAsync(PaymentMethodForm.ToEntity(form), CancellationToken.None), "追加しました", invalid: "ポイント・前受金の支払方法は 1 件だけ有効にできます"), LoadAsync);
+        });
 
-    private async Task EditAsync(PaymentMethodEntity entity)
-    {
-        var form = await ShowEditDialogAsync<PaymentMethodEditDialog, PaymentMethodForm>("支払方法編集", PaymentMethodForm.ToForm(entity));
-        if (form is null)
+    private Task EditAsync(PaymentMethodEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var form = await ShowEditDialogAsync<PaymentMethodEditDialog, PaymentMethodForm>("支払方法編集", PaymentMethodForm.ToForm(entity));
+            if (form is null)
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await PaymentMethodService.UpdateAsync(PaymentMethodForm.ToEntity(form), CancellationToken), "更新しました", invalid: "ポイント・前受金の支払方法は 1 件だけ有効にできます"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await PaymentMethodService.UpdateAsync(PaymentMethodForm.ToEntity(form), CancellationToken.None), "更新しました", invalid: "ポイント・前受金の支払方法は 1 件だけ有効にできます"), LoadAsync);
+        });
 
-    private async Task DeleteAsync(PaymentMethodEntity entity)
-    {
-        if (!await ConfirmDeleteAsync(entity.Name))
+    private Task DeleteAsync(PaymentMethodEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await ConfirmDeleteAsync(entity.Name))
+            {
+                return;
+            }
 
-        await RunAsync(async () => NotifyResult(await PaymentMethodService.DeleteAsync(entity.Id, CancellationToken), "削除しました"), LoadAsync);
-    }
+            await WriteAsync(async () => NotifyResult(await PaymentMethodService.DeleteAsync(entity.Id, CancellationToken.None), "削除しました"), LoadAsync);
+        });
 }
