@@ -530,6 +530,21 @@ public static class ApplicationExtensions
                         {
                             config.Host = prometheusUri.Host;
                             config.Port = prometheusUri.Port;
+
+                            if (prometheusUri.Host is "0.0.0.0")
+                            {
+                                config.ConfigureHttpListener = static (_, listener) =>
+                                {
+                                    var prefixes = listener.Prefixes.ToArray();
+                                    listener.Prefixes.Clear();
+
+                                    foreach (var prefix in prefixes)
+                                    {
+                                        var uri = new Uri(prefix);
+                                        listener.Prefixes.Add($"http://+:{uri.Port}{uri.PathAndQuery}");
+                                    }
+                                };
+                            }
                         });
                     }
                 });
@@ -597,6 +612,7 @@ public static class ApplicationExtensions
         // 重複は一意・主キーの違反だけにする (外部キーや NOT NULL の違反も SqliteErrorCode は同じ 19)
         builder.Services.AddSingleton<IDialect>(new DelegateDialect(
             static ex => ex is SqliteException { SqliteExtendedErrorCode: 1555 or 2067 },
+            static ex => ex is SqliteException { SqliteExtendedErrorCode: 787 },
             static x => Regex.Replace(x, @"[%_\\]", @"\$0")));
         builder.Services.AddDataAccessors(typeof(DataProfile).Assembly);
 

@@ -75,43 +75,43 @@
 
   <ItemGroup>
     <PackageReference Include="BarcodeScanning.Native.Maui" Version="3.1.0" />
-    <PackageReference Include="BunnyTail.DependencyInjection" Version="1.0.0" />
+    <PackageReference Include="BunnyTail.DependencyInjection" Version="2.3.0" />
     <PackageReference Include="BunnyTail.EmbeddedBuildProperty" Version="2.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="BunnyTail.MemberAccessor" Version="2.0.0" />
     <PackageReference Include="BunnyTail.XamlProperty.Maui" Version="2.0.0" />
-    <PackageReference Include="CommunityToolkit.Maui" Version="17.0.0" />
-    <PackageReference Include="Components.Maui" Version="2.0.0" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0">
+    <PackageReference Include="CommunityToolkit.Maui" Version="18.0.0" />
+    <PackageReference Include="Components.Maui" Version="2.2.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1">
       <IncludeAssets Condition="'$(Configuration)' != 'Debug'">none</IncludeAssets>
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
-    <PackageReference Include="Microsoft.Maui.Essentials" Version="11.0.10" />
-    <PackageReference Include="SkiaSharp" Version="4.156.1" />
-    <PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.156.1" />
-    <PackageReference Include="QRCoder" Version="1.8.1" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+    <PackageReference Include="Microsoft.Maui.Essentials" Version="11.0.20" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.159.0" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
     <PackageReference Include="Plugin.Maui.DebugRainbows" Version="1.2.2">
       <IncludeAssets Condition="'$(Configuration)' != 'Debug'">none</IncludeAssets>
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="System.Reactive" Version="7.0.0" />
-    <PackageReference Include="Usa.Smart.Converter" Version="3.0.0" />
-    <PackageReference Include="Usa.Smart.Core" Version="3.0.0" />
-    <PackageReference Include="Usa.Smart.Data" Version="3.0.0" />
-    <PackageReference Include="Usa.Smart.Data.Accessor" Version="3.0.0" />
-    <PackageReference Include="Usa.Smart.Mapper" Version="1.0.0" />
-    <PackageReference Include="Usa.Smart.Maui" Version="3.0.0" />
-    <PackageReference Include="Usa.Smart.Maui.Extensions" Version="3.0.0" />
+    <PackageReference Include="Usa.Smart.Converter" Version="3.2.0" />
+    <PackageReference Include="Usa.Smart.Core" Version="3.2.0" />
+    <PackageReference Include="Usa.Smart.Data" Version="3.3.0" />
+    <PackageReference Include="Usa.Smart.Data.Accessor" Version="3.3.0" />
+    <PackageReference Include="Usa.Smart.Mapper" Version="1.1.0" />
+    <PackageReference Include="Usa.Smart.Maui" Version="3.2.0" />
+    <PackageReference Include="Usa.Smart.Maui.Extensions" Version="3.2.0" />
     <PackageReference Include="Usa.Smart.Mvvm" Version="3.0.0" />
-    <PackageReference Include="Usa.Smart.Navigation" Version="3.21.0" />
-    <PackageReference Include="Usa.Smart.Navigation.Extensions.DependencyInjection" Version="3.21.0" />
-    <PackageReference Include="Usa.Smart.Navigation.Maui" Version="3.21.0" />
-    <PackageReference Include="Usa.Smart.Reactive" Version="3.0.0" />
+    <PackageReference Include="Usa.Smart.Navigation" Version="3.23.0" />
+    <PackageReference Include="Usa.Smart.Navigation.Extensions.DependencyInjection" Version="3.23.0" />
+    <PackageReference Include="Usa.Smart.Navigation.Maui" Version="3.23.0" />
+    <PackageReference Include="Usa.Smart.Reactive" Version="3.1.0" />
     <PackageReference Include="Usa.Smart.Results" Version="3.0.0" />
     <!-- Xamarin.AndroidX.Fragment.Ktx: BarcodeScanning.Native.Maui が古い ktx を参照するため Xamarin.AndroidX.Fragment 1.9.0 に合わせる -->
     <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />

@@ -99,14 +99,13 @@ Pos.Server.Host ───────┤                      ▲
 | 全体 (`Directory.Build.props`) | StyleCop.Analyzers、Usa.Smart.Analyzers.JapaneseComment |
 | `Pos.Domain` | Usa.Smart.Core |
 | `Pos.Server.Core` | Usa.Smart.Data.Accessor (+ Extensions.DependencyInjection)、BunnyTail.ServiceRegistration |
-| `Pos.Server.Host` | MudBlazor、FluentValidation、Usa.Smart.Mapper、Microsoft.Data.Sqlite (+ SQLitePCLRaw.bundle_e_sqlite3)、MiniDataProfiler.*、OysterReport、CsvHelper、QRCoder、Microsoft.AspNetCore.OpenApi + NSwag.AspNetCore、Serilog.*、OpenTelemetry.*、Microsoft.Extensions.Hosting.WindowsServices / Systemd |
-| `Pos.Server.AppHost` | Aspire.AppHost.Sdk (SDK) |
+| `Pos.Server.Host` | MudBlazor、FluentValidation、Usa.Smart.Mapper、Microsoft.Data.Sqlite、MiniDataProfiler.*、OysterReport、CsvHelper、QRCoder、Microsoft.AspNetCore.OpenApi + NSwag.AspNetCore、Serilog.*、OpenTelemetry.*、Microsoft.Extensions.Hosting.WindowsServices / Systemd |
+| `Pos.Server.AppHost` | Aspire.Hosting.AppHost、Aspire.Hosting.Dotnet |
 | `Pos.Terminal` | Usa.Smart.Navigation.*、Usa.Smart.Mvvm、Usa.Smart.Maui (+ Extensions)、BunnyTail.DependencyInjection、Components.Maui、CommunityToolkit.Maui、BarcodeScanning.Native.Maui、SkiaSharp (+ Views.Maui.Controls)、QRCoder、Microsoft.Data.Sqlite + Usa.Smart.Data.Accessor、Usa.Smart.Mapper、Microsoft.Extensions.Http、System.Reactive |
 | テスト | xunit.v3、Microsoft.Testing.Extensions.CodeCoverage、bunit + NSubstitute (`Pos.Server.UnitTests`)、Microsoft.AspNetCore.Mvc.Testing (`Pos.Server.IntegrationTests`) |
 
-- `Pos.Server.Host` は SQLitePCLRaw.bundle_e_sqlite3 で SQLite を 3.x 系にする
 - OpenTelemetry.* は計装と OTLP / Prometheus のエクスポータ
-- 脆弱性の警告が出る推移的な依存は直接ピンし、GHSA 番号を csproj のコメントに書く (AppHost の `MessagePack`)
+- 脆弱性の警告が出る推移的な依存は直接ピンし、GHSA 番号を csproj のコメントに書く
 
 ---
 
