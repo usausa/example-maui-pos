@@ -11,7 +11,7 @@
 
 ## コーディングスタイル
 
-- XAML は `Settings.XamlStyler` の規則に従う。`.editorconfig` と `Settings.XamlStyler` は変更しない
+- XAML は `.format-xaml.json` の規則に従う。`.editorconfig` と `.format-xaml.json` は変更しない
 - クラスの DI は従来型のコンストラクタで受ける (プライマリコンストラクタは使わない)
 - Blazor の部品は `[Inject]`、端末の画面間の状態は `[Scope]`、エンドポイントはハンドラの引数で受ける
 - コンストラクタの引数とフィールドは、基盤 (`ILogger<T>` / `ILoggerFactory`、`TimeProvider`、`IDbProvider`、`IDialect` の順) を先、固有のサービスを後に並べる (基底クラスに渡す引数は基底の順。端末の ViewModel は terminal.md の順、端末の共通の部品はテンプレートの順。既存のクラスは触ったときに揃える)

@@ -35,7 +35,7 @@
 
 ```
 example-maui-pos/
-├─ .editorconfig / .gitattributes / .gitignore / Directory.Build.props / Directory.Build.targets / Settings.XamlStyler
+├─ .editorconfig / .gitattributes / .gitignore / Directory.Build.props / Directory.Build.targets / .format-xaml.json
 ├─ .globalconfig / CodeCoverage.runsettings / AGENTS.md (AI 向け: 全体の書き方・検証・進め方) / LICENSE / README.md
 │                                    ↑ ルートに 1 セット (MAUI 用の NoWarn NU1608 を含む)
 ├─ .claude/rules/                    AI 向け: コードの書き方の規則 (common = 全体と共有プロジェクト、他は paths で対象を絞る)

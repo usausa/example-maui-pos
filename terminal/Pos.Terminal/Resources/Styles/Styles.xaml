@@ -49,8 +49,7 @@
     <!-- 選択マーク -->
 
     <s:BoolToTextConverter x:Key="SelectedMarkConverter"
-                           TrueValue="◉"
-                           FalseValue="○" />
+                           TrueValue="◉" FalseValue="○" />
 
     <!-- 状態 → 色 -->
 
@@ -65,42 +64,33 @@
     <s:MapToColorConverter x:Key="TransactionTypeColorConverter"
                            DefaultValue="{StaticResource GrayDefault}">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static enums:TransactionType.Sale}"
-                               Value="{StaticResource BlueDarken1}" />
-            <s:MapToColorEntry Key="{x:Static enums:TransactionType.Return}"
-                               Value="{StaticResource OrangeDarken1}" />
+            <s:MapToColorEntry Key="{x:Static enums:TransactionType.Sale}" Value="{StaticResource BlueDarken1}" />
+            <s:MapToColorEntry Key="{x:Static enums:TransactionType.Return}" Value="{StaticResource OrangeDarken1}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
     <s:MapToColorConverter x:Key="OutboxStatusColorConverter"
                            DefaultValue="{StaticResource GrayDefault}">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static entity:OutboxStatus.Pending}"
-                               Value="{StaticResource OrangeDarken1}" />
-            <s:MapToColorEntry Key="{x:Static entity:OutboxStatus.Failed}"
-                               Value="{StaticResource RedDarken1}" />
-            <s:MapToColorEntry Key="{x:Static entity:OutboxStatus.Sent}"
-                               Value="{StaticResource GreenDarken1}" />
+            <s:MapToColorEntry Key="{x:Static entity:OutboxStatus.Pending}" Value="{StaticResource OrangeDarken1}" />
+            <s:MapToColorEntry Key="{x:Static entity:OutboxStatus.Failed}" Value="{StaticResource RedDarken1}" />
+            <s:MapToColorEntry Key="{x:Static entity:OutboxStatus.Sent}" Value="{StaticResource GreenDarken1}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
     <s:MapToColorConverter x:Key="OrderStatusColorConverter"
                            DefaultValue="{StaticResource GrayDefault}">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static enums:OrderStatus.Ordered}"
-                               Value="{StaticResource BlueDarken1}" />
-            <s:MapToColorEntry Key="{x:Static enums:OrderStatus.Arrived}"
-                               Value="{StaticResource OrangeDarken1}" />
-            <s:MapToColorEntry Key="{x:Static enums:OrderStatus.Completed}"
-                               Value="{StaticResource GreenDarken1}" />
+            <s:MapToColorEntry Key="{x:Static enums:OrderStatus.Ordered}" Value="{StaticResource BlueDarken1}" />
+            <s:MapToColorEntry Key="{x:Static enums:OrderStatus.Arrived}" Value="{StaticResource OrangeDarken1}" />
+            <s:MapToColorEntry Key="{x:Static enums:OrderStatus.Completed}" Value="{StaticResource GreenDarken1}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
     <s:MapToColorConverter x:Key="OrderTypeColorConverter"
                            DefaultValue="{StaticResource IndigoDarken1}">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static enums:OrderType.Hold}"
-                               Value="{StaticResource TealDarken1}" />
+            <s:MapToColorEntry Key="{x:Static enums:OrderType.Hold}" Value="{StaticResource TealDarken1}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
@@ -109,8 +99,7 @@
     <s:MapToColorConverter x:Key="TransactionRowColorConverter"
                            DefaultValue="White">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static enums:TransactionType.Return}"
-                               Value="{StaticResource OrangeLighten5}" />
+            <s:MapToColorEntry Key="{x:Static enums:TransactionType.Return}" Value="{StaticResource OrangeLighten5}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
@@ -118,35 +107,29 @@
     <s:MapToColorConverter x:Key="OrderRowColorConverter"
                            DefaultValue="White">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static enums:OrderStatus.Arrived}"
-                               Value="{StaticResource OrangeLighten5}" />
+            <s:MapToColorEntry Key="{x:Static enums:OrderStatus.Arrived}" Value="{StaticResource OrangeLighten5}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
     <s:MapToColorConverter x:Key="OutboxRowColorConverter"
                            DefaultValue="White">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static entity:OutboxStatus.Failed}"
-                               Value="{StaticResource RedLighten5}" />
+            <s:MapToColorEntry Key="{x:Static entity:OutboxStatus.Failed}" Value="{StaticResource RedLighten5}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
     <s:MapToColorConverter x:Key="StockTypeColorConverter"
                            DefaultValue="{StaticResource BlueGrayLighten2}">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static enums:InventoryChangeType.PhysicalCount}"
-                               Value="{StaticResource TealDarken1}" />
-            <s:MapToColorEntry Key="{x:Static enums:InventoryChangeType.Adjustment}"
-                               Value="{StaticResource AmberDarken2}" />
+            <s:MapToColorEntry Key="{x:Static enums:InventoryChangeType.PhysicalCount}" Value="{StaticResource TealDarken1}" />
+            <s:MapToColorEntry Key="{x:Static enums:InventoryChangeType.Adjustment}" Value="{StaticResource AmberDarken2}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
     <s:MapToTextConverter x:Key="StockTypeIconConverter">
         <s:MapToTextConverter.Entries>
-            <s:MapToTextEntry Key="{x:Static enums:InventoryChangeType.PhysicalCount}"
-                              Value="{x:Static fonts:MaterialIcons.Assignment}" />
-            <s:MapToTextEntry Key="{x:Static enums:InventoryChangeType.Adjustment}"
-                              Value="{x:Static fonts:MaterialIcons.Build}" />
+            <s:MapToTextEntry Key="{x:Static enums:InventoryChangeType.PhysicalCount}" Value="{x:Static fonts:MaterialIcons.Assignment}" />
+            <s:MapToTextEntry Key="{x:Static enums:InventoryChangeType.Adjustment}" Value="{x:Static fonts:MaterialIcons.Build}" />
         </s:MapToTextConverter.Entries>
     </s:MapToTextConverter>
 
@@ -155,30 +138,24 @@
     <s:MapToColorConverter x:Key="ReceivingKindColorConverter"
                            DefaultValue="{StaticResource GreenDarken1}">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static inventory:ReceivingKind.Transfer}"
-                               Value="{StaticResource IndigoDarken1}" />
+            <s:MapToColorEntry Key="{x:Static inventory:ReceivingKind.Transfer}" Value="{StaticResource IndigoDarken1}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
     <s:MapToColorConverter x:Key="ReceivingLineColorConverter"
                            DefaultValue="{StaticResource BlueGrayLighten2}">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Match}"
-                               Value="{StaticResource GreenDarken1}" />
-            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Shortage}"
-                               Value="{StaticResource OrangeDarken1}" />
-            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Excess}"
-                               Value="{StaticResource RedDarken1}" />
+            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Match}" Value="{StaticResource GreenDarken1}" />
+            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Shortage}" Value="{StaticResource OrangeDarken1}" />
+            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Excess}" Value="{StaticResource RedDarken1}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
     <s:MapToColorConverter x:Key="ReceivingRowColorConverter"
                            DefaultValue="White">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Shortage}"
-                               Value="{StaticResource OrangeLighten5}" />
-            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Excess}"
-                               Value="{StaticResource RedLighten5}" />
+            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Shortage}" Value="{StaticResource OrangeLighten5}" />
+            <s:MapToColorEntry Key="{x:Static inventory:ReceivingLineState.Excess}" Value="{StaticResource RedLighten5}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
@@ -197,40 +174,33 @@
     <s:MapToColorConverter x:Key="StaffRoleColorConverter"
                            DefaultValue="{StaticResource BlueGrayLighten1}">
         <s:MapToColorConverter.Entries>
-            <s:MapToColorEntry Key="{x:Static enums:StaffRole.Manager}"
-                               Value="{StaticResource BlueDarken1}" />
-            <s:MapToColorEntry Key="{x:Static enums:StaffRole.Admin}"
-                               Value="{StaticResource PurpleDarken1}" />
+            <s:MapToColorEntry Key="{x:Static enums:StaffRole.Manager}" Value="{StaticResource BlueDarken1}" />
+            <s:MapToColorEntry Key="{x:Static enums:StaffRole.Admin}" Value="{StaticResource PurpleDarken1}" />
         </s:MapToColorConverter.Entries>
     </s:MapToColorConverter>
 
     <!-- 画面固有 (初期設定。登録し直しのときだけ戻れる) -->
 
     <s:BoolToTextConverter x:Key="SetupBackTextConverter"
-                           TrueValue="戻る"
-                           FalseValue="—" />
+                           TrueValue="戻る" FalseValue="—" />
 
     <!-- 画面固有 (ホーム) -->
 
     <s:BoolToTextConverter x:Key="ShiftStateTextConverter"
-                           TrueValue="開設中"
-                           FalseValue="未開設" />
+                           TrueValue="開設中" FalseValue="未開設" />
 
     <s:BoolToTextConverter x:Key="ShiftButtonTextConverter"
-                           TrueValue="🔒 精算"
-                           FalseValue="🔓 レジ開設" />
+                           TrueValue="🔒 精算" FalseValue="🔓 レジ開設" />
 
     <!-- 画面固有 (会計。支払が済んだらお釣り) -->
 
     <s:BoolToTextConverter x:Key="RemainingCaptionConverter"
-                           TrueValue="お釣り"
-                           FalseValue="残り" />
+                           TrueValue="お釣り" FalseValue="残り" />
 
     <!-- 画面固有 (棚卸・在庫調整) -->
 
     <s:BoolToTextConverter x:Key="StockTitleConverter"
-                           TrueValue="在庫調整"
-                           FalseValue="棚卸" />
+                           TrueValue="在庫調整" FalseValue="棚卸" />
 
     <converters:StockSendTextConverter x:Key="StockSendTextConverter" />
 
@@ -876,10 +846,7 @@
         <Setter Property="FontSize" Value="24" />
         <Setter Property="Shadow">
             <Setter.Value>
-                <Shadow Offset="0,-2"
-                        Brush="Black"
-                        Opacity="0.25"
-                        Radius="8" />
+                <Shadow Offset="0,-2" Brush="Black" Opacity="0.25" Radius="8" />
             </Setter.Value>
         </Setter>
     </Style>
