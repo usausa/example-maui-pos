@@ -5,10 +5,12 @@ FROM
 WHERE
     1 = 1
 /*% if (IsNotNull(keyword)) { */
-    AND (Code LIKE /*@ keyword */'' ESCAPE '\'
-         OR Name LIKE /*@ keyword */'' ESCAPE '\'
-         OR Kana LIKE /*@ keyword */'' ESCAPE '\'
-         OR Phone LIKE /*@ keyword */'' ESCAPE '\')
+    AND (
+        Code LIKE /*@ keyword */'' ESCAPE '\'
+        OR Name LIKE /*@ keyword */'' ESCAPE '\'
+        OR Kana LIKE /*@ keyword */'' ESCAPE '\'
+        OR Phone LIKE /*@ keyword */'' ESCAPE '\'
+    )
 /*% } */
 /*% if (IsNotEmpty(code)) { */
     AND Code = /*@ code */''

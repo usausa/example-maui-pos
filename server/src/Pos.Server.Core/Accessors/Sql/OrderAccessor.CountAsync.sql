@@ -20,9 +20,11 @@ WHERE
     AND CustomerId = /*@ customerId */''
 /*% } */
 /*% if (IsNotNull(keyword)) { */
-    AND (OrderNo LIKE /*@ keyword */'' ESCAPE '\'
-         OR CustomerName LIKE /*@ keyword */'' ESCAPE '\'
-         OR Phone LIKE /*@ keyword */'' ESCAPE '\')
+    AND (
+        OrderNo LIKE /*@ keyword */'' ESCAPE '\'
+        OR CustomerName LIKE /*@ keyword */'' ESCAPE '\'
+        OR Phone LIKE /*@ keyword */'' ESCAPE '\'
+    )
 /*% } */
 /*% if (IsNotNull(orderedFrom)) { */
     AND OrderedAt >= /*@ orderedFrom */''

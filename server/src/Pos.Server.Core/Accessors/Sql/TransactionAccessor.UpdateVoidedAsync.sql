@@ -27,15 +27,17 @@ WHERE
             d.StoreId = Transactions.StoreId
             AND d.BusinessDate = Transactions.BusinessDate
     )
-    AND (Type <> 'Sale'
-         OR NOT EXISTS (
-             SELECT
-                 1
-             FROM
-                 Transactions r
-             WHERE
-                 r.OriginalTransactionId = /*@ id */''
-                 AND r.Status = 'Completed'
-         ))
+    AND (
+        Type <> 'Sale'
+        OR NOT EXISTS (
+            SELECT
+                1
+            FROM
+                Transactions r
+            WHERE
+                r.OriginalTransactionId = /*@ id */''
+                AND r.Status = 'Completed'
+        )
+    )
 RETURNING
     *
