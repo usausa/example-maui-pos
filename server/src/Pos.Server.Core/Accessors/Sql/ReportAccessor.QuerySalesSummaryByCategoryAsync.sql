@@ -9,8 +9,7 @@ SELECT
     COALESCE(SUM(CASE WHEN t.Type = 'Sale' THEN l.NetAmount ELSE -l.NetAmount END), 0) AS NetSales,
     COALESCE(
         SUM(CASE WHEN t.Type = 'Sale' THEN l.DiscountAmount + l.AllocatedDiscountAmount ELSE -(l.DiscountAmount + l.AllocatedDiscountAmount) END),
-        0
-    ) AS DiscountTotal,
+        0) AS DiscountTotal,
     0 AS TaxTotal,
     COALESCE(SUM(l.PointsEarned), 0) AS PointsEarned,
     COALESCE(SUM(l.PointsRedeemed), 0) AS PointsRedeemed

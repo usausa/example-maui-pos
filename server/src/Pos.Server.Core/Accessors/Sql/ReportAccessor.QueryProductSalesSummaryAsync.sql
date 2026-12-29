@@ -13,14 +13,12 @@ SELECT
     COALESCE(SUM(CASE WHEN t.Type = 'Sale' THEN l.NetAmount ELSE -l.NetAmount END), 0) AS NetSales,
     COALESCE(
         SUM(CASE WHEN t.Type = 'Sale' THEN l.DiscountAmount + l.AllocatedDiscountAmount ELSE -(l.DiscountAmount + l.AllocatedDiscountAmount) END),
-        0
-    ) AS DiscountTotal,
+        0) AS DiscountTotal,
     CASE
         WHEN p.Cost IS NULL THEN NULL
         ELSE COALESCE(
             SUM(CASE WHEN t.Type = 'Sale' THEN l.NetAmount ELSE -l.NetAmount END),
-            0
-        ) - p.Cost * COALESCE(SUM(CASE WHEN t.Type = 'Sale' THEN l.Quantity ELSE -l.Quantity END), 0)
+            0) - p.Cost * COALESCE(SUM(CASE WHEN t.Type = 'Sale' THEN l.Quantity ELSE -l.Quantity END), 0)
     END AS GrossProfit
 FROM
     TransactionLines l

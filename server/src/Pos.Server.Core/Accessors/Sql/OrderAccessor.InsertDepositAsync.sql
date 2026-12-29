@@ -33,16 +33,8 @@ WHERE
     o.Id = /*@ orderId */''
     AND o.Status IN ('Ordered', 'Arrived')
     AND COALESCE(
-        (
-            SELECT
-                SUM(CASE WHEN d.Type = 'Receive' THEN d.Amount ELSE -d.Amount END)
-            FROM
-                OrderDeposits d
-            WHERE
-                d.OrderId = o.Id
-        ),
-        0
-    ) = CAST(/*@ balance */0 AS NUMERIC)
+        (SELECT SUM(CASE WHEN d.Type = 'Receive' THEN d.Amount ELSE -d.Amount END) FROM OrderDeposits d WHERE d.OrderId = o.Id),
+        0) = CAST(/*@ balance */0 AS NUMERIC)
     AND EXISTS (
         SELECT
             1
