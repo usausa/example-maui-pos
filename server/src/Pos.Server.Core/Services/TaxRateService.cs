@@ -58,7 +58,7 @@ public sealed class TaxRateService
             dialect,
             () => provider.UsingTxAsync(async (_, tx) =>
             {
-                var updated = await masterAccessor.UpdateTaxRateAsync(tx, entity.Id, entity.Code, entity.Name, entity.Rate, entity.Kind, entity.IsDefault, entity.SortOrder, entity.UpdatedAt, entity.Version, cancellationToken);
+                var updated = await masterAccessor.UpdateTaxRateAsync(tx, entity, cancellationToken);
                 if (updated is null)
                 {
                     return null;

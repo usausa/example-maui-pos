@@ -2,4 +2,5 @@ SELECT
     *
 FROM
     Settings
-LIMIT 1
+LIMIT
+    1

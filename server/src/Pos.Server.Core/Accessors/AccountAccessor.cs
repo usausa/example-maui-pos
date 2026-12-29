@@ -13,11 +13,11 @@ public sealed partial class AccountAccessor
     [Query]
     public partial ValueTask<List<AccountEntity>> QueryListAsync(CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(AccountEntity))]
     public partial ValueTask<AccountEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<AccountEntity?> QueryByNameAsync(string name, CancellationToken cancellationToken);
 
     [Execute]
@@ -25,11 +25,11 @@ public sealed partial class AccountAccessor
     public partial ValueTask<int> InsertAsync(AccountEntity entity, CancellationToken cancellationToken);
 
     // Version が一致する行だけ更新し、更新後の行を返す (null = 競合または見つからない)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<AccountEntity?> UpdateAsync(Guid id, AccountRole role, bool isActive, DateTime updatedAt, int version, CancellationToken cancellationToken);
 
     // Version が一致する行だけ更新し、更新後の行を返す (null = 競合または見つからない)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<AccountEntity?> UpdatePasswordAsync(Guid id, byte[] password, DateTime updatedAt, int version, CancellationToken cancellationToken);
 
     // 版を変えない (ログイン中のセッションを無効にしない)

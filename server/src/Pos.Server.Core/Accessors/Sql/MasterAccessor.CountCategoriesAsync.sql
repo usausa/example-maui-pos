@@ -4,7 +4,7 @@ FROM
     Categories
 WHERE
     1 = 1
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     AND UpdatedAt > /*@ updatedSince */''
 /*% } */
 /*% if (!includeDeleted) { */

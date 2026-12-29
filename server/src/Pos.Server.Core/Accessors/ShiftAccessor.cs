@@ -12,7 +12,7 @@ public sealed partial class ShiftAccessor
     //--------------------------------------------------------------------------------
 
     // 端末の開設中シフト (なければ null)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<ShiftEntity?> QueryCurrentAsync(Guid terminalId, CancellationToken cancellationToken);
 
     [ExecuteScalar]
@@ -21,7 +21,7 @@ public sealed partial class ShiftAccessor
     [Query]
     public partial ValueTask<List<ShiftEntity>> QueryListAsync(Guid? storeId, Guid? terminalId, ShiftStatus? status, DateOnly? from, DateOnly? to, ShiftSort sort, bool desc, int limit, int offset, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(ShiftEntity))]
     public partial ValueTask<ShiftEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 
@@ -31,7 +31,7 @@ public sealed partial class ShiftAccessor
     public partial ValueTask<int> InsertAsync(ShiftEntity entity, CancellationToken cancellationToken);
 
     // 集計を確定して Closed にする。戻り値 null = 既に精算済み
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<ShiftEntity?> UpdateClosedAsync(
         DbTransaction tx,
         Guid id,
@@ -70,7 +70,7 @@ public sealed partial class ShiftAccessor
     [Insert(typeof(CashEventEntity))]
     public partial ValueTask<int> InsertCashEventAsync(CashEventEntity entity, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(CashEventEntity))]
     public partial ValueTask<CashEventEntity?> QueryCashEventAsync(Guid id, CancellationToken cancellationToken);
 
@@ -84,7 +84,7 @@ public sealed partial class ShiftAccessor
     // Summary
     //--------------------------------------------------------------------------------
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<ShiftTotalsView?> QuerySummaryAsync(Guid shiftId, CancellationToken cancellationToken);
 
     [Query]
@@ -96,6 +96,6 @@ public sealed partial class ShiftAccessor
     [Query]
     public partial ValueTask<List<CategoryTotalView>> QueryCategorySummaryAsync(Guid shiftId, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<PointTotalsView?> QueryPointSummaryAsync(Guid shiftId, CancellationToken cancellationToken);
 }

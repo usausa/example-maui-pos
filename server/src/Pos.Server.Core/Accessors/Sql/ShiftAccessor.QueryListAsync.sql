@@ -4,19 +4,19 @@ FROM
     Shifts
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND StoreId = /*@ storeId */''
 /*% } */
-/*% if (terminalId != null) { */
+/*% if (IsNotNull(terminalId)) { */
     AND TerminalId = /*@ terminalId */''
 /*% } */
-/*% if (status != null) { */
+/*% if (IsNotNull(status)) { */
     AND Status = /*@ status */''
 /*% } */
-/*% if (from != null) { */
+/*% if (IsNotNull(from)) { */
     AND BusinessDate >= /*@ from */''
 /*% } */
-/*% if (to != null) { */
+/*% if (IsNotNull(to)) { */
     AND BusinessDate <= /*@ to */''
 /*% } */
 ORDER BY
@@ -27,4 +27,7 @@ ORDER BY
     /*# sort */OpenedAt,
     Id
 /*% } */
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

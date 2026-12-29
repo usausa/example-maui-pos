@@ -4,22 +4,22 @@ FROM
     PurchaseOrders
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND StoreId = /*@ storeId */''
 /*% } */
-/*% if (supplierId != null) { */
+/*% if (IsNotNull(supplierId)) { */
     AND SupplierId = /*@ supplierId */''
 /*% } */
-/*% if (status != null) { */
+/*% if (IsNotNull(status)) { */
     AND Status = /*@ status */''
 /*% } */
 /*% if (openOnly) { */
     AND Status IN ('Draft', 'Ordered')
 /*% } */
-/*% if (from != null) { */
+/*% if (IsNotNull(from)) { */
     AND ExpectedDate >= /*@ from */''
 /*% } */
-/*% if (to != null) { */
+/*% if (IsNotNull(to)) { */
     AND ExpectedDate <= /*@ to */''
 /*% } */
 ORDER BY
@@ -30,4 +30,7 @@ ORDER BY
     /*# sort */CreatedAt,
     PurchaseOrderNo
 /*% } */
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

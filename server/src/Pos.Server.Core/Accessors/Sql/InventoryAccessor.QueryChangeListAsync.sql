@@ -4,22 +4,25 @@ FROM
     InventoryChanges
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND StoreId = /*@ storeId */''
 /*% } */
-/*% if (productId != null) { */
+/*% if (IsNotNull(productId)) { */
     AND ProductId = /*@ productId */''
 /*% } */
-/*% if (type != null) { */
+/*% if (IsNotNull(type)) { */
     AND Type = /*@ type */''
 /*% } */
-/*% if (from != null) { */
+/*% if (IsNotNull(from)) { */
     AND OccurredAt >= /*@ from */''
 /*% } */
-/*% if (to != null) { */
+/*% if (IsNotNull(to)) { */
     AND OccurredAt < /*@ to */''
 /*% } */
 ORDER BY
     OccurredAt DESC,
     Id DESC
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

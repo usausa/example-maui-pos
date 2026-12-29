@@ -4,10 +4,10 @@ FROM
     Terminals
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND StoreId = /*@ storeId */''
 /*% } */
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     AND UpdatedAt > /*@ updatedSince */''
 /*% } */
 /*% if (!includeDeleted) { */

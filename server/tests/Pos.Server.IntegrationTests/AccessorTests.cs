@@ -45,8 +45,8 @@ public sealed class AccessorTests : IClassFixture<TestApplicationFactory>
         await accessor.InsertStoreAsync(new StoreEntity { Id = id, Code = code, Name = "楽観ロック", TimeZone = "Asia/Tokyo", IsActive = true, CreatedAt = now, UpdatedAt = now, Version = 1 }, Token);
 
         // Act / Assert: 版が合う更新だけが通る
-        var updated = await accessor.UpdateStoreAsync(id, code, "更新 1", null, null, null, null, null, null, "Asia/Tokyo", true, now.AddSeconds(1), 1, Token);
-        var conflicted = await accessor.UpdateStoreAsync(id, code, "更新 2", null, null, null, null, null, null, "Asia/Tokyo", true, now.AddSeconds(2), 1, Token);
+        var updated = await accessor.UpdateStoreAsync(new StoreEntity { Id = id, Code = code, Name = "更新 1", TimeZone = "Asia/Tokyo", IsActive = true, UpdatedAt = now.AddSeconds(1), Version = 1 }, Token);
+        var conflicted = await accessor.UpdateStoreAsync(new StoreEntity { Id = id, Code = code, Name = "更新 2", TimeZone = "Asia/Tokyo", IsActive = true, UpdatedAt = now.AddSeconds(2), Version = 1 }, Token);
         var stored = await accessor.QueryStoreAsync(id, Token);
 
         Assert.NotNull(updated);
@@ -67,6 +67,26 @@ public sealed class AccessorTests : IClassFixture<TestApplicationFactory>
         Assert.Equal(0, await accessor.DeleteStoreAsync(id, now.AddSeconds(4), Token));
         Assert.DoesNotContain(await accessor.QueryStoreListAsync(null, false, StoreSort.Code, false, 100, 0, Token), x => x.Id == id);
         Assert.Contains(await accessor.QueryStoreListAsync(null, true, StoreSort.Code, false, 100, 0, Token), x => (x.Id == id) && x.IsDeleted);
+    }
+
+    // 端末の通信の記録は、版が届けば書き替え、届かなければ前の版を残す (時刻はどちらも記録する)
+    [Fact]
+    public async Task TerminalSeenKeepsAppVersionWhenNotSent()
+    {
+        // Arrange
+        var accessor = Resolve<MasterAccessor>();
+        var now = new DateTime(2026, 12, 23, 3, 0, 0, DateTimeKind.Utc);
+
+        // Act / Assert: 版が届けば書き替える
+        Assert.Equal(1, await accessor.UpdateTerminalSeenAsync(TestData.MainTerminal1Id, now, "2.0.0", Token));
+        Assert.Equal("2.0.0", (await accessor.QueryTerminalAsync(TestData.MainTerminal1Id, Token))?.AppVersion);
+
+        // Act / Assert: 版が届かなければ前の版を残す
+        Assert.Equal(1, await accessor.UpdateTerminalSeenAsync(TestData.MainTerminal1Id, now.AddMinutes(1), null, Token));
+        var terminal = await accessor.QueryTerminalAsync(TestData.MainTerminal1Id, Token);
+        Assert.NotNull(terminal);
+        Assert.Equal("2.0.0", terminal.AppVersion);
+        Assert.Equal(now.AddMinutes(1), terminal.LastSeenAt);
     }
 
     // 在庫の差分同期は updatedSince より後の行だけを UpdatedAt の順に返す

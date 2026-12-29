@@ -24,7 +24,7 @@ public sealed class SettingsService
     public async ValueTask<DataWriteResult<SettingsEntity>> UpdateAsync(SettingsEntity entity, CancellationToken cancellationToken)
     {
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
-        var updated = await masterAccessor.UpdateSettingsAsync(entity.CompanyName, entity.Currency, entity.TaxRounding, entity.PointBasis, entity.BusinessDayStartTime, entity.UpdatedAt, entity.Version, cancellationToken);
+        var updated = await masterAccessor.UpdateSettingsAsync(entity, cancellationToken);
         if (updated is not null)
         {
             return new DataWriteResult<SettingsEntity>(DataWriteStatus.Success, updated);

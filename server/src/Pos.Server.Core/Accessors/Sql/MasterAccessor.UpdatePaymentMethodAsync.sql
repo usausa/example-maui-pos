@@ -1,19 +1,19 @@
 UPDATE
     PaymentMethods
 SET
-    Code = /*@ code */'',
-    Name = /*@ name */'',
-    ShortName = /*@ shortName */'',
-    Kind = /*@ kind */'',
-    AllowsChange = /*@ allowsChange */1,
-    RequiresReference = /*@ requiresReference */1,
-    IsActive = /*@ isActive */1,
-    SortOrder = /*@ sortOrder */0,
-    UpdatedAt = /*@ updatedAt */'',
+    Code = /*@ Code */'',
+    Name = /*@ Name */'',
+    ShortName = /*@ ShortName */'',
+    Kind = /*@ Kind */'',
+    AllowsChange = /*@ AllowsChange */1,
+    RequiresReference = /*@ RequiresReference */1,
+    IsActive = /*@ IsActive */1,
+    SortOrder = /*@ SortOrder */0,
+    UpdatedAt = /*@ UpdatedAt */'',
     Version = Version + 1
 WHERE
-    Id = /*@ id */''
-    AND Version = /*@ version */0
+    Id = /*@ Id */''
+    AND Version = /*@ Version */0
     AND IsDeleted = 0
 RETURNING
     *

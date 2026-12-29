@@ -4,21 +4,19 @@ FROM
     Customers
 WHERE
     1 = 1
-/*% if (keyword != null) { */
-    AND (
-        Code LIKE /*@ keyword */'' ESCAPE '\'
-        OR Name LIKE /*@ keyword */'' ESCAPE '\'
-        OR Kana LIKE /*@ keyword */'' ESCAPE '\'
-        OR Phone LIKE /*@ keyword */'' ESCAPE '\'
-    )
+/*% if (IsNotNull(keyword)) { */
+    AND (Code LIKE /*@ keyword */'' ESCAPE '\'
+         OR Name LIKE /*@ keyword */'' ESCAPE '\'
+         OR Kana LIKE /*@ keyword */'' ESCAPE '\'
+         OR Phone LIKE /*@ keyword */'' ESCAPE '\')
 /*% } */
-/*% if (code != null) { */
+/*% if (IsNotEmpty(code)) { */
     AND Code = /*@ code */''
 /*% } */
-/*% if (phone != null) { */
+/*% if (IsNotEmpty(phone)) { */
     AND Phone = /*@ phone */''
 /*% } */
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     AND UpdatedAt > /*@ updatedSince */''
 /*% } */
 /*% if (!includeDeleted) { */

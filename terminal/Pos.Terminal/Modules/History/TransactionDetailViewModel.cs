@@ -218,7 +218,7 @@ public sealed partial class TransactionDetailViewModel : AppViewModelBase
         }
 
         await transactions.VoidAsync(transaction, session.Staff.Id, approver?.Id, reason.Text);
-        await dialog.Toast("取り消しました");
+        await dialog.ToastAsync("取り消しました");
         await LoadAsync();
     }
 

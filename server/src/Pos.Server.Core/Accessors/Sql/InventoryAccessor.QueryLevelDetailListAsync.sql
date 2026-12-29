@@ -10,24 +10,25 @@ SELECT
     i.UpdatedAt AS UpdatedAt
 FROM
     InventoryLevels i
-    JOIN Products p ON p.Id = i.ProductId
-    JOIN Stores s ON s.Id = i.StoreId
-    JOIN Categories c ON c.Id = p.CategoryId
+JOIN Products p ON
+    p.Id = i.ProductId
+JOIN Stores s ON
+    s.Id = i.StoreId
+JOIN Categories c ON
+    c.Id = p.CategoryId
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND i.StoreId = /*@ storeId */''
 /*% } */
-/*% if (categoryId != null) { */
+/*% if (IsNotNull(categoryId)) { */
     AND p.CategoryId = /*@ categoryId */''
 /*% } */
-/*% if (keyword != null) { */
-    AND (
-        p.Code LIKE /*@ keyword */'' ESCAPE '\'
-        OR p.Name LIKE /*@ keyword */'' ESCAPE '\'
-        OR p.Kana LIKE /*@ keyword */'' ESCAPE '\'
-        OR p.Barcode LIKE /*@ keyword */'' ESCAPE '\'
-    )
+/*% if (IsNotNull(keyword)) { */
+    AND (p.Code LIKE /*@ keyword */'' ESCAPE '\'
+         OR p.Name LIKE /*@ keyword */'' ESCAPE '\'
+         OR p.Kana LIKE /*@ keyword */'' ESCAPE '\'
+         OR p.Barcode LIKE /*@ keyword */'' ESCAPE '\')
 /*% } */
 /*% if (negativeOnly) { */
     AND i.Quantity < 0
@@ -42,4 +43,7 @@ ORDER BY
     ProductCode,
     i.StoreId
 /*% } */
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

@@ -196,7 +196,7 @@ public sealed partial class StockCountViewModel : AppViewModelBase
 
         await stock.SendAsync(StockContext.Changes.ToList());
         StockContext.Changes.Clear();
-        await dialog.Toast("送信キューに入れました");
+        await dialog.ToastAsync("送信キューに入れました");
         Refresh();
     }
 }

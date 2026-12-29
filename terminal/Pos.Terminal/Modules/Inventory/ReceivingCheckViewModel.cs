@@ -187,7 +187,7 @@ public sealed partial class ReceivingCheckViewModel : AppViewModelBase
 
         if (await receiving.ReceiveAsync(document, ReceivingContext.Counts))
         {
-            await dialog.Toast("受領しました");
+            await dialog.ToastAsync("受領しました");
             await Navigator.ForwardAsync(ViewId.ReceivingList);
         }
     }

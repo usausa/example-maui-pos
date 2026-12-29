@@ -5,8 +5,10 @@ SELECT
     COALESCE(SUM(CASE WHEN t.Type = 'Sale' THEN l.NetAmount ELSE -l.NetAmount END), 0) AS NetAmount
 FROM
     TransactionLines l
-    JOIN Transactions t ON t.Id = l.TransactionId
-    JOIN Categories c ON c.Id = l.CategoryId
+JOIN Transactions t ON
+    t.Id = l.TransactionId
+JOIN Categories c ON
+    c.Id = l.CategoryId
 WHERE
     t.ShiftId = /*@ shiftId */''
     AND t.Status = 'Completed'

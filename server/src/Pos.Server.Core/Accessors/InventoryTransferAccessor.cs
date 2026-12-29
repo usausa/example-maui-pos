@@ -13,12 +13,12 @@ public sealed partial class InventoryTransferAccessor
     [Query]
     public partial ValueTask<List<InventoryTransferEntity>> QueryListAsync(Guid? storeId, Guid? fromStoreId, Guid? toStoreId, InventoryTransferStatus? status, bool openOnly, InventoryTransferSort sort, bool desc, int limit, int offset, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(InventoryTransferEntity))]
     public partial ValueTask<InventoryTransferEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 
     // 出荷店ごとの連番で移動番号を付けて登録する。1 文の INSERT ... SELECT で採番するので、同時に登録しても番号は重ならない (出荷店 × 連番の一意制約でも守る)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<InventoryTransferEntity?> InsertAsync(
         DbTransaction tx,
         Guid id,
@@ -30,15 +30,15 @@ public sealed partial class InventoryTransferAccessor
         CancellationToken cancellationToken);
 
     // 出荷 (依頼のときだけ)。行が返らなければ、ない・出荷済み・キャンセル済み
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<InventoryTransferEntity?> UpdateShippedAsync(DbTransaction tx, Guid id, DateTime shippedAt, Guid? staffId, DateTime updatedAt, CancellationToken cancellationToken);
 
     // 受領 (出荷済みのときだけ)。行が返らなければ、ない・出荷前・受領済み・キャンセル済み
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<InventoryTransferEntity?> UpdateReceivedAsync(DbTransaction tx, Guid id, DateTime receivedAt, Guid? staffId, DateTime updatedAt, CancellationToken cancellationToken);
 
     // キャンセル (依頼のときだけ)。行が返らなければ、ない・出荷済み・キャンセル済み
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<InventoryTransferEntity?> UpdateCancelledAsync(Guid id, DateTime cancelledAt, DateTime updatedAt, CancellationToken cancellationToken);
 
     //--------------------------------------------------------------------------------

@@ -209,7 +209,7 @@ public sealed partial class SalesViewModel : AppViewModelBase
                 await sales.HoldAsync(cart);
                 SalesContext.Reset();
                 Refresh();
-                await dialog.Toast("保留しました");
+                await dialog.ToastAsync("保留しました");
                 break;
 
             case MoreAction.Recall:

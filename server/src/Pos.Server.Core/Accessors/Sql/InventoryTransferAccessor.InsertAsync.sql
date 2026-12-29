@@ -1,6 +1,15 @@
-INSERT INTO
-    InventoryTransfers
-    (Id, FromStoreId, Seq, TransferNo, ToStoreId, Status, Note, CreatedAt, UpdatedAt, Version)
+INSERT INTO InventoryTransfers (
+    Id,
+    FromStoreId,
+    Seq,
+    TransferNo,
+    ToStoreId,
+    Status,
+    Note,
+    CreatedAt,
+    UpdatedAt,
+    Version
+)
 SELECT
     /*@ id */'',
     /*@ fromStoreId */'',

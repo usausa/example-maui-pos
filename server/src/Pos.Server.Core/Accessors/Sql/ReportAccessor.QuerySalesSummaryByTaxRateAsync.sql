@@ -15,13 +15,15 @@ SELECT
     COALESCE(SUM(CASE WHEN t.Type = 'Sale' THEN s.TaxAmount ELSE -s.TaxAmount END), 0) AS TaxAmount
 FROM
     TransactionTaxSummaries s
-    JOIN Transactions t ON t.Id = s.TransactionId
-    JOIN TaxRates r ON r.Id = s.TaxRateId
+JOIN Transactions t ON
+    t.Id = s.TransactionId
+JOIN TaxRates r ON
+    r.Id = s.TaxRateId
 WHERE
     t.Status = 'Completed'
     AND t.BusinessDate >= /*@ from */''
     AND t.BusinessDate <= /*@ to */''
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND t.StoreId = /*@ storeId */''
 /*% } */
 GROUP BY

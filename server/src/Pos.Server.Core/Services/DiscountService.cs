@@ -41,19 +41,7 @@ public sealed class DiscountService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return ServiceHelper.UpdateAsync(
             dialect,
-            () => masterAccessor.UpdateDiscountAsync(
-                entity.Id,
-                entity.Code,
-                entity.Name,
-                entity.Type,
-                entity.Value,
-                entity.Scope,
-                entity.RequiresApproval,
-                entity.IsActive,
-                entity.SortOrder,
-                entity.UpdatedAt,
-                entity.Version,
-                cancellationToken),
+            () => masterAccessor.UpdateDiscountAsync(entity, cancellationToken),
             async () => await masterAccessor.QueryDiscountAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 

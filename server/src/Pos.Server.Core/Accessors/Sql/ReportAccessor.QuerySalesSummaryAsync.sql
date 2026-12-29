@@ -14,14 +14,17 @@ SELECT
     COALESCE(SUM(t.PointsRedeemed), 0) AS PointsRedeemed
 FROM
     Transactions t
-    LEFT JOIN Stores st ON st.Id = t.StoreId
-    LEFT JOIN Terminals tm ON tm.Id = t.TerminalId
-    LEFT JOIN Staff s ON s.Id = t.StaffId
+LEFT JOIN Stores st ON
+    st.Id = t.StoreId
+LEFT JOIN Terminals tm ON
+    tm.Id = t.TerminalId
+LEFT JOIN Staff s ON
+    s.Id = t.StaffId
 WHERE
     t.Status = 'Completed'
     AND t.BusinessDate >= /*@ from */''
     AND t.BusinessDate <= /*@ to */''
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND t.StoreId = /*@ storeId */''
 /*% } */
 GROUP BY

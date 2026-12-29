@@ -5,7 +5,7 @@ FROM
     Orders
 WHERE
     Status IN ('Ordered', 'Arrived')
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND StoreId = /*@ storeId */''
 /*% } */
 GROUP BY

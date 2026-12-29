@@ -72,20 +72,7 @@ public sealed class CustomerService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return ServiceHelper.UpdateAsync(
             dialect,
-            () => customerAccessor.UpdateAsync(
-                entity.Id,
-                entity.Code,
-                entity.Name,
-                entity.Kana,
-                entity.Phone,
-                entity.Email,
-                entity.PostalCode,
-                entity.Address,
-                entity.BirthDate,
-                entity.Note,
-                entity.UpdatedAt,
-                entity.Version,
-                cancellationToken),
+            () => customerAccessor.UpdateAsync(entity, cancellationToken),
             async () => await customerAccessor.QueryAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 

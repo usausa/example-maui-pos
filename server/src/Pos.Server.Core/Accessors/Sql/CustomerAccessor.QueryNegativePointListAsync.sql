@@ -8,4 +8,5 @@ WHERE
 ORDER BY
     PointBalance,
     Code
-LIMIT /*@ limit */20
+LIMIT
+    /*@ limit */20

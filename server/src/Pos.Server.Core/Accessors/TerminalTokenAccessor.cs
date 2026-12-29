@@ -12,11 +12,11 @@ public sealed partial class TerminalTokenAccessor
     public partial ValueTask<int> InsertAsync(DbTransaction tx, TerminalTokenEntity entity, CancellationToken cancellationToken);
 
     // まだ使われていないペアリングコード
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<TerminalTokenEntity?> QueryByPairingCodeAsync(string pairingCode, CancellationToken cancellationToken);
 
     // 有効なトークン (解除されておらず、端末が有効で削除されていない)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<TerminalTokenView?> QueryByTokenHashAsync(byte[] tokenHash, CancellationToken cancellationToken);
 
     [Query]

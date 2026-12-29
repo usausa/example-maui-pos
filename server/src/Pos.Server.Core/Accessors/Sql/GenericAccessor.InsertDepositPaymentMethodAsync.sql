@@ -1,6 +1,18 @@
-INSERT INTO
-    PaymentMethods
-    (Id, Code, Name, ShortName, Kind, AllowsChange, RequiresReference, IsActive, SortOrder, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO PaymentMethods (
+    Id,
+    Code,
+    Name,
+    ShortName,
+    Kind,
+    AllowsChange,
+    RequiresReference,
+    IsActive,
+    SortOrder,
+    IsDeleted,
+    CreatedAt,
+    UpdatedAt,
+    Version
+)
 SELECT
     '00000000-0000-0000-0008-000000000007',
     'DEPOSIT',

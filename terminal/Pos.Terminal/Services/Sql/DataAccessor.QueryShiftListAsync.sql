@@ -4,4 +4,5 @@ FROM
     Shifts
 ORDER BY
     OpenedAt DESC
-LIMIT /*@ limit */20
+LIMIT
+    /*@ limit */20

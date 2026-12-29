@@ -1,47 +1,51 @@
 -- 初期データ (会社設定がない空の DB へ起動時に投入する。@now は投入時刻)。固定 ID は統合テストの TestData と一致させる
 
-INSERT INTO
-    Settings
-    (Id, CompanyName, Currency, TaxRounding, PointBasis, BusinessDayStartTime, UpdatedAt, Version)
-VALUES
-    (1, 'うさぎ電機', 'JPY', 'Floor', 'TaxIncluded', '05:00', @now, 1);
+INSERT INTO Settings (
+    Id,
+    CompanyName,
+    Currency,
+    TaxRounding,
+    PointBasis,
+    BusinessDayStartTime,
+    UpdatedAt,
+    Version
+) VALUES (
+    1,
+    'うさぎ電機',
+    'JPY',
+    'Floor',
+    'TaxIncluded',
+    '05:00',
+    @now,
+    1
+);
 
-INSERT INTO
-    Stores
-    (Id, Code, Name, PostalCode, Address, Phone, RegistrationNo, ReceiptHeader, ReceiptFooter, TimeZone, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO Stores (Id, Code, Name, PostalCode, Address, Phone, RegistrationNo, ReceiptHeader, ReceiptFooter, TimeZone, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-0001-000000000001', 'S001', '本店', '100-0001', '東京都千代田区千代田 1-1', '03-0000-0001', 'T1234567890123', 'うさぎ電機 本店', 'またのご来店をお待ちしております', 'Asia/Tokyo', 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0001-000000000002', 'S002', '支店', '530-0001', '大阪府大阪市北区梅田 1-1', '06-0000-0002', 'T1234567890123', 'うさぎ電機 支店', 'またのご来店をお待ちしております', 'Asia/Tokyo', 1, 0, @now, @now, 1);
 
-INSERT INTO
-    Terminals
-    (Id, StoreId, TerminalNo, Name, LastReceiptSeq, LastSeenAt, AppVersion, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO Terminals (Id, StoreId, TerminalNo, Name, LastReceiptSeq, LastSeenAt, AppVersion, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-0002-000000000001', '00000000-0000-0000-0001-000000000001', 1, '本店 レジ 1', 0, NULL, NULL, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0002-000000000002', '00000000-0000-0000-0001-000000000001', 2, '本店 レジ 2', 0, NULL, NULL, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0002-000000000003', '00000000-0000-0000-0001-000000000002', 1, '支店 レジ 1', 0, NULL, NULL, 1, 0, @now, @now, 1);
 
 -- スタッフの PIN (端末のログイン): A001 = 0000、M001 = 1111、C001 = 2222、C002 = 3333。PinHasher と同じ PBKDF2 (SHA-256、100,000 回) のソルト + ハッシュ
-INSERT INTO
-    Staff
-    (Id, Code, Name, Role, StoreId, PinHash, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO Staff (Id, Code, Name, Role, StoreId, PinHash, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-0003-000000000001', 'A001', '本部 管理者', 'Admin', NULL, X'BE855ADDAC65DB7A8933E770B1985623B18BB6A85E1B1E317286A9EFF3ACF7571B0E179CF643853A57046BABA6E57884', 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0003-000000000002', 'M001', '山田 店長', 'Manager', '00000000-0000-0000-0001-000000000001', X'9CFE10450DCC1098F3928E5C32E30875196A4CF276C004F8D1B7C25215A7B6EEC06D7088358C6ADFB18D82E8748039FC', 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0003-000000000003', 'C001', '佐藤 花子', 'Cashier', '00000000-0000-0000-0001-000000000001', X'11066C12FEC4D0281DA616EF559C12D5B89A1B9BD193C4754EFF59114DE0BA19159651E3631DBA68DEB80AED3CDC0533', 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0003-000000000004', 'C002', '鈴木 一郎', 'Cashier', '00000000-0000-0000-0001-000000000002', X'F3D611E0F6C440A6887317044C0E5134E1E4448484F6EB4E7B6EEC95FC8DF24C5F299DE2760DFDD52833FAB2C70807C6', 1, 0, @now, @now, 1);
 
-INSERT INTO
-    TaxRates
-    (Id, Code, Name, Rate, Kind, IsDefault, SortOrder, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO TaxRates (Id, Code, Name, Rate, Kind, IsDefault, SortOrder, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-0005-000000000001', 'STD', '標準税率 10%', 0.10, 'Standard', 1, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0005-000000000002', 'RED', '軽減税率 8%', 0.08, 'Reduced', 0, 2, 0, @now, @now, 1),
     ('00000000-0000-0000-0005-000000000003', 'EXEMPT', '非課税', 0, 'Exempt', 0, 3, 0, @now, @now, 1);
 
-INSERT INTO
-    PaymentMethods
-    (Id, Code, Name, ShortName, Kind, AllowsChange, RequiresReference, IsActive, SortOrder, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO PaymentMethods (Id, Code, Name, ShortName, Kind, AllowsChange, RequiresReference, IsActive, SortOrder, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-0008-000000000001', 'CASH', '現金', '現金', 'Cash', 1, 0, 1, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0008-000000000002', 'CARD', 'クレジットカード', 'クレカ', 'Card', 0, 1, 1, 2, 0, @now, @now, 1),
@@ -51,9 +55,7 @@ VALUES
     ('00000000-0000-0000-0008-000000000006', 'POINT', 'ポイント', 'ポイント', 'Points', 0, 0, 1, 6, 0, @now, @now, 1),
     ('00000000-0000-0000-0008-000000000007', 'DEPOSIT', '前受金', '前受金', 'Deposit', 0, 0, 1, 7, 0, @now, @now, 1);
 
-INSERT INTO
-    Categories
-    (Id, Code, Name, ParentId, SortOrder, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO Categories (Id, Code, Name, ParentId, SortOrder, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-0004-000000000001', 'C01', '家電', NULL, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0004-000000000002', 'C02', 'カメラ', NULL, 2, 0, @now, @now, 1),
@@ -69,9 +71,7 @@ VALUES
     ('00000000-0000-0000-0004-000000000020', 'C0302', '園芸', '00000000-0000-0000-0004-000000000003', 12, 0, @now, @now, 1),
     ('00000000-0000-0000-0004-000000000021', 'C0303', '日用品', '00000000-0000-0000-0004-000000000003', 13, 0, @now, @now, 1);
 
-INSERT INTO
-    Products
-    (Id, Code, Barcode, Name, Kana, Brand, ModelNo, CategoryId, Kind, Price, TaxIncluded, TaxRateId, Cost, PointRate, RequiresSerial, TrackInventory, AllowsPriceOverride, Unit, ImageUrl, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO Products (Id, Code, Barcode, Name, Kana, Brand, ModelNo, CategoryId, Kind, Price, TaxIncluded, TaxRateId, Cost, PointRate, RequiresSerial, TrackInventory, AllowsPriceOverride, Unit, ImageUrl, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-0006-000000000001', 'TV-55K', '4901234500013', '4K 液晶テレビ 55型', '4K エキショウテレビ 55ガタ', 'UsaVision', 'UV-55K', '00000000-0000-0000-0004-00000000000B', 'Goods', 128000, 1, '00000000-0000-0000-0005-000000000001', 96000, 0.10, 1, 1, 0, '台', NULL, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0006-000000000002', 'TV-43K', '4901234500020', '4K 液晶テレビ 43型', '4K エキショウテレビ 43ガタ', 'UsaVision', 'UV-43K', '00000000-0000-0000-0004-00000000000B', 'Goods', 78000, 1, '00000000-0000-0000-0005-000000000001', 58000, 0.10, 1, 1, 0, '台', NULL, 1, 0, @now, @now, 1),
@@ -107,17 +107,13 @@ VALUES
     ('00000000-0000-0000-0006-000000000020', 'SVC-WARRANTY', NULL, '延長保証 (5 年)', 'エンチョウホショウ 5ネン', NULL, NULL, '00000000-0000-0000-0004-000000000004', 'Service', 5000, 1, '00000000-0000-0000-0005-000000000001', NULL, 0, 0, 0, 1, '件', NULL, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0006-000000000021', 'SVC-INSTALL', NULL, '設置工事', 'セッチコウジ', NULL, NULL, '00000000-0000-0000-0004-000000000004', 'Service', 8000, 1, '00000000-0000-0000-0005-000000000001', NULL, 0, 0, 0, 1, '件', NULL, 1, 0, @now, @now, 1);
 
-INSERT INTO
-    Discounts
-    (Id, Code, Name, Type, Value, Scope, RequiresApproval, IsActive, SortOrder, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO Discounts (Id, Code, Name, Type, Value, Scope, RequiresApproval, IsActive, SortOrder, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-0007-000000000001', 'STAFF', '社員割引 10%', 'Percent', 0.10, 'Transaction', 0, 1, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0007-000000000002', 'DISPLAY', '展示品 5%', 'Percent', 0.05, 'Line', 1, 1, 2, 0, @now, @now, 1),
     ('00000000-0000-0000-0007-000000000003', 'ROUND', '端数値引', 'Amount', 100, 'Line', 0, 1, 3, 0, @now, @now, 1);
 
-INSERT INTO
-    AdjustmentReasons
-    (Id, Code, Name, SortOrder, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO AdjustmentReasons (Id, Code, Name, SortOrder, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-0009-000000000001', 'DAMAGE', '破損', 1, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0009-000000000002', 'DISPOSE', '廃棄', 2, 1, 0, @now, @now, 1),
@@ -125,17 +121,13 @@ VALUES
     ('00000000-0000-0000-0009-000000000004', 'INTERNAL', '自家消費', 4, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-0009-000000000005', 'STOCKTAKE', '棚卸差異', 5, 1, 0, @now, @now, 1);
 
-INSERT INTO
-    Suppliers
-    (Id, Code, Name, Phone, Email, Note, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO Suppliers (Id, Code, Name, Phone, Email, Note, IsActive, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-000C-000000000001', 'SUP01', 'うさぎカメラ販売株式会社', '03-1000-0001', 'order@usacam.example.com', NULL, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-000C-000000000002', 'SUP02', 'うさぎ電機卸株式会社', '06-2000-0002', 'order@usadenki.example.com', NULL, 1, 0, @now, @now, 1),
     ('00000000-0000-0000-000C-000000000003', 'SUP03', '日用品うさぎ商事', '052-3000-0003', NULL, '週 2 回の定期便', 1, 0, @now, @now, 1);
 
-INSERT INTO
-    Customers
-    (Id, Code, Name, Kana, Phone, Email, PostalCode, Address, BirthDate, Note, PointBalance, IsDeleted, CreatedAt, UpdatedAt, Version)
+INSERT INTO Customers (Id, Code, Name, Kana, Phone, Email, PostalCode, Address, BirthDate, Note, PointBalance, IsDeleted, CreatedAt, UpdatedAt, Version)
 VALUES
     ('00000000-0000-0000-000A-000000000001', 'M0001', '山田 太郎', 'ヤマダ タロウ', '090-0000-0001', 'member1@example.com', '100-0001', '東京都千代田区千代田 1-1-1', '1980-04-01', NULL, 6000, 0, @now, @now, 1),
     ('00000000-0000-0000-000A-000000000002', 'M0002', '佐藤 花子', 'サトウ ハナコ', '090-0000-0002', 'member2@example.com', '150-0001', '東京都渋谷区神宮前 2-2-2', '1992-08-15', NULL, 0, 0, @now, @now, 1),
@@ -144,9 +136,7 @@ VALUES
     ('00000000-0000-0000-000A-000000000005', 'M0005', '田中 健', 'タナカ ケン', '090-0000-0005', 'member5@example.com', '810-0001', '福岡県福岡市中央区天神 5-5-5', '2000-01-10', NULL, 30000, 0, @now, @now, 1);
 
 -- 残高は履歴の集計なので、初期残高も Adjust 履歴として残す
-INSERT INTO
-    PointHistories
-    (Id, CustomerId, Type, Points, BalanceAfter, Reason, TransactionId, StaffId, OccurredAt, CreatedAt)
+INSERT INTO PointHistories (Id, CustomerId, Type, Points, BalanceAfter, Reason, TransactionId, StaffId, OccurredAt, CreatedAt)
 VALUES
     ('00000000-0000-0000-000B-000000000001', '00000000-0000-0000-000A-000000000001', 'Adjust', 6000, 6000, '初期データ', NULL, '00000000-0000-0000-0003-000000000001', @now, @now),
     ('00000000-0000-0000-000B-000000000003', '00000000-0000-0000-000A-000000000003', 'Adjust', 500, 500, '初期データ', NULL, '00000000-0000-0000-0003-000000000001', @now, @now),
@@ -154,9 +144,7 @@ VALUES
     ('00000000-0000-0000-000B-000000000005', '00000000-0000-0000-000A-000000000005', 'Adjust', 30000, 30000, '初期データ', NULL, '00000000-0000-0000-0003-000000000001', @now, @now);
 
 -- 0 / 少量 / 多量を混ぜる (他店在庫の表示確認用)
-INSERT INTO
-    InventoryLevels
-    (StoreId, ProductId, Quantity, UpdatedAt)
+INSERT INTO InventoryLevels (StoreId, ProductId, Quantity, UpdatedAt)
 VALUES
     ('00000000-0000-0000-0001-000000000001', '00000000-0000-0000-0006-000000000001', 5, @now),
     ('00000000-0000-0000-0001-000000000002', '00000000-0000-0000-0006-000000000001', 12, @now),

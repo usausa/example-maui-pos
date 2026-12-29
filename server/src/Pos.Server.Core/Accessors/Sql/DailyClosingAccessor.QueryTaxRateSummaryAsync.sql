@@ -6,7 +6,8 @@ SELECT
     COALESCE(SUM(CASE WHEN t.Type = 'Sale' THEN s.TaxAmount ELSE -s.TaxAmount END), 0) AS TaxAmount
 FROM
     TransactionTaxSummaries s
-    JOIN Transactions t ON t.Id = s.TransactionId
+JOIN Transactions t ON
+    t.Id = s.TransactionId
 WHERE
     t.StoreId = /*@ storeId */''
     AND t.BusinessDate = /*@ businessDate */''

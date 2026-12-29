@@ -4,16 +4,16 @@ FROM
     InventoryTransfers
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND (FromStoreId = /*@ storeId */'' OR ToStoreId = /*@ storeId */'')
 /*% } */
-/*% if (fromStoreId != null) { */
+/*% if (IsNotNull(fromStoreId)) { */
     AND FromStoreId = /*@ fromStoreId */''
 /*% } */
-/*% if (toStoreId != null) { */
+/*% if (IsNotNull(toStoreId)) { */
     AND ToStoreId = /*@ toStoreId */''
 /*% } */
-/*% if (status != null) { */
+/*% if (IsNotNull(status)) { */
     AND Status = /*@ status */''
 /*% } */
 /*% if (openOnly) { */

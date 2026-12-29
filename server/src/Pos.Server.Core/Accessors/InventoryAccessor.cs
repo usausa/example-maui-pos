@@ -18,7 +18,7 @@ public sealed partial class InventoryAccessor
     [Query]
     public partial ValueTask<List<InventoryLevelEntity>> QueryLevelListAsync(Guid? storeId, Guid? productId, Guid? categoryId, bool negativeOnly, DateTime? updatedSince, int limit, int offset, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(InventoryLevelEntity))]
     public partial ValueTask<InventoryLevelEntity?> QueryLevelAsync(DbTransaction tx, Guid storeId, Guid productId, CancellationToken cancellationToken);
 
@@ -45,7 +45,7 @@ public sealed partial class InventoryAccessor
     [Insert(typeof(InventoryChangeEntity))]
     public partial ValueTask<int> InsertChangeAsync(DbTransaction tx, InventoryChangeEntity entity, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(InventoryChangeEntity))]
     public partial ValueTask<InventoryChangeEntity?> QueryChangeAsync(Guid id, CancellationToken cancellationToken);
 

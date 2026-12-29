@@ -270,6 +270,6 @@ public sealed partial class TransactionListViewModel : AppViewModelBase
     protected override async Task OnNotifyFunction4()
     {
         sync.Trigger();
-        await dialog.Toast("未送信の取引を再送します");
+        await dialog.ToastAsync("未送信の取引を再送します");
     }
 }

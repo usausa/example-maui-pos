@@ -13,7 +13,7 @@ public sealed partial class InventoryReceiptAccessor
     [Query]
     public partial ValueTask<List<InventoryReceiptEntity>> QueryListAsync(Guid? storeId, Guid? supplierId, InventoryReceiptStatus? status, DateOnly? from, DateOnly? to, InventoryReceiptSort sort, bool desc, int limit, int offset, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(InventoryReceiptEntity))]
     public partial ValueTask<InventoryReceiptEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 
@@ -22,11 +22,11 @@ public sealed partial class InventoryReceiptAccessor
     public partial ValueTask<int> InsertAsync(DbTransaction tx, InventoryReceiptEntity entity, CancellationToken cancellationToken);
 
     // 受領 (入荷予定のときだけ)。行が返らなければ、ない・受領済み・キャンセル済み
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<InventoryReceiptEntity?> UpdateReceivedAsync(DbTransaction tx, Guid id, DateTime receivedAt, Guid? staffId, DateTime updatedAt, CancellationToken cancellationToken);
 
     // キャンセル (入荷予定のときだけ)。行が返らなければ、ない・受領済み・キャンセル済み
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<InventoryReceiptEntity?> UpdateCancelledAsync(DbTransaction tx, Guid id, DateTime cancelledAt, DateTime updatedAt, CancellationToken cancellationToken);
 
     //--------------------------------------------------------------------------------

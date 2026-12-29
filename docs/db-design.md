@@ -1168,7 +1168,7 @@ public sealed partial class TransactionAccessor
     [Insert(typeof(TransactionEntity))]
     public partial ValueTask<int> InsertAsync(DbTransaction tx, TransactionEntity entity, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(TransactionEntity))]
     public partial ValueTask<TransactionEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 }

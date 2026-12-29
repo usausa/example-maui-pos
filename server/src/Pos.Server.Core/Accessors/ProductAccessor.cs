@@ -18,14 +18,14 @@ public sealed partial class ProductAccessor
     [Query]
     public partial ValueTask<List<ProductEntity>> QueryAllAsync(bool includeDeleted, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(ProductEntity))]
     public partial ValueTask<ProductEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<ProductEntity?> QueryByBarcodeAsync(string barcode, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<ProductEntity?> QueryByCodeAsync(string code, CancellationToken cancellationToken);
 
     // CSV 出力 (削除済みを除く全件、コード順。部門・税率のコードと名称付き)
@@ -42,31 +42,8 @@ public sealed partial class ProductAccessor
     public partial ValueTask<int> InsertAsync(DbTransaction tx, ProductEntity entity, CancellationToken cancellationToken);
 
     // Version が一致する行だけ更新し、更新後の行を返す (null = 競合、または見つからないか削除済み)
-    [QueryFirst]
-    public partial ValueTask<ProductEntity?> UpdateAsync(
-        DbTransaction tx,
-        Guid id,
-        string code,
-        string? barcode,
-        string name,
-        string? kana,
-        string? brand,
-        string? modelNo,
-        Guid categoryId,
-        ProductKind kind,
-        decimal price,
-        bool taxIncluded,
-        Guid taxRateId,
-        decimal? cost,
-        decimal pointRate,
-        bool requiresSerial,
-        bool trackInventory,
-        bool allowsPriceOverride,
-        string? unit,
-        bool isActive,
-        DateTime updatedAt,
-        int version,
-        CancellationToken cancellationToken);
+    [QueryFirstOrDefault]
+    public partial ValueTask<ProductEntity?> UpdateAsync(DbTransaction tx, ProductEntity entity, CancellationToken cancellationToken);
 
     // 論理削除。戻り値 0 = 見つからないか削除済み
     [Execute]
@@ -87,6 +64,6 @@ public sealed partial class ProductAccessor
     public partial ValueTask<int> DeleteImageAsync(DbTransaction tx, Guid productId, CancellationToken cancellationToken);
 
     // 画像の URL (imageLocation) を変え、端末の差分同期で届くように UpdatedAt と Version も進める (null = 商品がない・削除済み)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<ProductEntity?> UpdateImageUrlAsync(DbTransaction tx, Guid id, string? imageLocation, DateTime updatedAt, CancellationToken cancellationToken);
 }

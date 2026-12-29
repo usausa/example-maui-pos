@@ -2,21 +2,22 @@ SELECT
     COUNT(*)
 FROM
     InventoryLevels i
-    JOIN Products p ON p.Id = i.ProductId
+JOIN Products p ON
+    p.Id = i.ProductId
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND i.StoreId = /*@ storeId */''
 /*% } */
-/*% if (productId != null) { */
+/*% if (IsNotNull(productId)) { */
     AND i.ProductId = /*@ productId */''
 /*% } */
-/*% if (categoryId != null) { */
+/*% if (IsNotNull(categoryId)) { */
     AND p.CategoryId = /*@ categoryId */''
 /*% } */
 /*% if (negativeOnly) { */
     AND i.Quantity < 0
 /*% } */
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     AND i.UpdatedAt > /*@ updatedSince */''
 /*% } */

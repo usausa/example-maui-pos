@@ -297,7 +297,7 @@ public sealed partial class CustomerEditViewModel : AppViewModelBase
             SalesContext.Cart.Customer = saved;
         }
 
-        await dialog.Toast(original is null ? "会員を登録しました" : "会員を更新しました");
+        await dialog.ToastAsync(original is null ? "会員を登録しました" : "会員を更新しました");
         await ReturnAsync(saved);
     }
 }

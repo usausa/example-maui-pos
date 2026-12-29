@@ -4,29 +4,27 @@ FROM
     Products
 WHERE
     1 = 1
-/*% if (categoryId != null) { */
+/*% if (IsNotNull(categoryId)) { */
     AND CategoryId = /*@ categoryId */''
 /*% } */
-/*% if (keyword != null) { */
-    AND (
-        Code LIKE /*@ keyword */'' ESCAPE '\'
-        OR Barcode LIKE /*@ keyword */'' ESCAPE '\'
-        OR Name LIKE /*@ keyword */'' ESCAPE '\'
-        OR Kana LIKE /*@ keyword */'' ESCAPE '\'
-        OR ModelNo LIKE /*@ keyword */'' ESCAPE '\'
-    )
+/*% if (IsNotNull(keyword)) { */
+    AND (Code LIKE /*@ keyword */'' ESCAPE '\'
+         OR Barcode LIKE /*@ keyword */'' ESCAPE '\'
+         OR Name LIKE /*@ keyword */'' ESCAPE '\'
+         OR Kana LIKE /*@ keyword */'' ESCAPE '\'
+         OR ModelNo LIKE /*@ keyword */'' ESCAPE '\')
 /*% } */
-/*% if (isActive != null) { */
+/*% if (IsNotNull(isActive)) { */
     AND IsActive = /*@ isActive */1
 /*% } */
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     AND UpdatedAt > /*@ updatedSince */''
 /*% } */
 /*% if (!includeDeleted) { */
     AND IsDeleted = 0
 /*% } */
 ORDER BY
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     UpdatedAt,
     Id
 /*% } else if (desc) { */
@@ -36,4 +34,7 @@ ORDER BY
     /*# sort */Code,
     Code
 /*% } */
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

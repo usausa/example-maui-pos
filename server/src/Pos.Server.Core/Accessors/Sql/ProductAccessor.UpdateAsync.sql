@@ -1,29 +1,29 @@
 UPDATE
     Products
 SET
-    Code = /*@ code */'',
-    Barcode = /*@ barcode */'',
-    Name = /*@ name */'',
-    Kana = /*@ kana */'',
-    Brand = /*@ brand */'',
-    ModelNo = /*@ modelNo */'',
-    CategoryId = /*@ categoryId */'',
-    Kind = /*@ kind */'',
-    Price = /*@ price */0,
-    TaxIncluded = /*@ taxIncluded */1,
-    TaxRateId = /*@ taxRateId */'',
-    Cost = /*@ cost */0,
-    PointRate = /*@ pointRate */0,
-    RequiresSerial = /*@ requiresSerial */1,
-    TrackInventory = /*@ trackInventory */1,
-    AllowsPriceOverride = /*@ allowsPriceOverride */1,
-    Unit = /*@ unit */'',
-    IsActive = /*@ isActive */1,
-    UpdatedAt = /*@ updatedAt */'',
+    Code = /*@ Code */'',
+    Barcode = /*@ Barcode */'',
+    Name = /*@ Name */'',
+    Kana = /*@ Kana */'',
+    Brand = /*@ Brand */'',
+    ModelNo = /*@ ModelNo */'',
+    CategoryId = /*@ CategoryId */'',
+    Kind = /*@ Kind */'',
+    Price = /*@ Price */0,
+    TaxIncluded = /*@ TaxIncluded */1,
+    TaxRateId = /*@ TaxRateId */'',
+    Cost = /*@ Cost */0,
+    PointRate = /*@ PointRate */0,
+    RequiresSerial = /*@ RequiresSerial */1,
+    TrackInventory = /*@ TrackInventory */1,
+    AllowsPriceOverride = /*@ AllowsPriceOverride */1,
+    Unit = /*@ Unit */'',
+    IsActive = /*@ IsActive */1,
+    UpdatedAt = /*@ UpdatedAt */'',
     Version = Version + 1
 WHERE
-    Id = /*@ id */''
-    AND Version = /*@ version */0
+    Id = /*@ Id */''
+    AND Version = /*@ Version */0
     AND IsDeleted = 0
 RETURNING
     *

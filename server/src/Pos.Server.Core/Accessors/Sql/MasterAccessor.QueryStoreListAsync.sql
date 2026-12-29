@@ -4,14 +4,14 @@ FROM
     Stores
 WHERE
     1 = 1
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     AND UpdatedAt > /*@ updatedSince */''
 /*% } */
 /*% if (!includeDeleted) { */
     AND IsDeleted = 0
 /*% } */
 ORDER BY
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     UpdatedAt,
     Id
 /*% } else if (desc) { */
@@ -21,4 +21,7 @@ ORDER BY
     /*# sort */Code,
     Code
 /*% } */
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

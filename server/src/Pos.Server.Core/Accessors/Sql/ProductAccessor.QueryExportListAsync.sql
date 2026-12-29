@@ -21,8 +21,10 @@ SELECT
     p.IsActive
 FROM
     Products p
-    JOIN Categories c ON c.Id = p.CategoryId
-    JOIN TaxRates t ON t.Id = p.TaxRateId
+JOIN Categories c ON
+    c.Id = p.CategoryId
+JOIN TaxRates t ON
+    t.Id = p.TaxRateId
 WHERE
     p.IsDeleted = 0
 ORDER BY

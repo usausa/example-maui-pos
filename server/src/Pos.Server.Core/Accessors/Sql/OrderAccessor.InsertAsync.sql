@@ -1,6 +1,24 @@
-INSERT INTO
-    Orders
-    (Id, StoreId, Seq, OrderNo, TerminalId, StaffId, CustomerId, CustomerName, Phone, Type, Status, RequestedDate, Note, Total, OrderedAt, ArrivedAt, CreatedAt, UpdatedAt, Version)
+INSERT INTO Orders (
+    Id,
+    StoreId,
+    Seq,
+    OrderNo,
+    TerminalId,
+    StaffId,
+    CustomerId,
+    CustomerName,
+    Phone,
+    Type,
+    Status,
+    RequestedDate,
+    Note,
+    Total,
+    OrderedAt,
+    ArrivedAt,
+    CreatedAt,
+    UpdatedAt,
+    Version
+)
 SELECT
     /*@ id */'',
     /*@ storeId */'',

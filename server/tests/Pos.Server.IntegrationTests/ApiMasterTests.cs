@@ -275,4 +275,28 @@ public sealed class ApiMasterTests : IClassFixture<TestApplicationFactory>
         using var missing = await client.GetAsync(new Uri($"{ApiRoutes.Customers}/lookup?code=X9999", UriKind.Relative), Token);
         await missing.ReadProblemAsync(HttpStatusCode.NotFound, "NOT_FOUND", options);
     }
+
+    // 会員の一覧は code と phone の完全一致で絞り、空の code と phone は指定しないときと同じく絞り込まない
+    [Fact]
+    public async Task CustomerListIgnoresEmptyCodeAndPhone()
+    {
+        // Arrange
+        var client = await factory.CreateAdminClientAsync();
+
+        // Act / Assert: code と phone は完全一致で絞る
+        var byCode = await client.GetJsonAsync<CustomerListResponse>($"{ApiRoutes.Customers}?code=M0001", options);
+        Assert.Equal(TestData.Customer1Id, Assert.Single(byCode.Items).Id);
+        var byPhone = await client.GetJsonAsync<CustomerListResponse>($"{ApiRoutes.Customers}?phone=090-0000-0001", options);
+        Assert.Equal(TestData.Customer1Id, Assert.Single(byPhone.Items).Id);
+
+        // Act / Assert: 空の code と phone は指定しないときと同じ
+        var all = await client.GetJsonAsync<CustomerListResponse>(ApiRoutes.Customers, options);
+        var emptyCode = await client.GetJsonAsync<CustomerListResponse>($"{ApiRoutes.Customers}?code=", options);
+        var emptyPhone = await client.GetJsonAsync<CustomerListResponse>($"{ApiRoutes.Customers}?phone=", options);
+        Assert.True(all.Total > 0);
+        Assert.Equal(all.Total, emptyCode.Total);
+        Assert.Equal(all.Items.Select(static x => x.Id), emptyCode.Items.Select(static x => x.Id));
+        Assert.Equal(all.Total, emptyPhone.Total);
+        Assert.Equal(all.Items.Select(static x => x.Id), emptyPhone.Items.Select(static x => x.Id));
+    }
 }

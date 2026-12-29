@@ -64,21 +64,7 @@ public sealed class StoreService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return ServiceHelper.UpdateAsync(
             dialect,
-            () => masterAccessor.UpdateStoreAsync(
-                entity.Id,
-                entity.Code,
-                entity.Name,
-                entity.PostalCode,
-                entity.Address,
-                entity.Phone,
-                entity.RegistrationNo,
-                entity.ReceiptHeader,
-                entity.ReceiptFooter,
-                entity.TimeZone,
-                entity.IsActive,
-                entity.UpdatedAt,
-                entity.Version,
-                cancellationToken),
+            () => masterAccessor.UpdateStoreAsync(entity, cancellationToken),
             async () => await masterAccessor.QueryStoreAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 

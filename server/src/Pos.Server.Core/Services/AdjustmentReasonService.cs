@@ -41,7 +41,7 @@ public sealed class AdjustmentReasonService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return ServiceHelper.UpdateAsync(
             dialect,
-            () => masterAccessor.UpdateAdjustmentReasonAsync(entity.Id, entity.Code, entity.Name, entity.SortOrder, entity.IsActive, entity.UpdatedAt, entity.Version, cancellationToken),
+            () => masterAccessor.UpdateAdjustmentReasonAsync(entity, cancellationToken),
             async () => await masterAccessor.QueryAdjustmentReasonAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 

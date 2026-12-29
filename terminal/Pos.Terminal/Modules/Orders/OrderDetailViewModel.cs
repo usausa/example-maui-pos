@@ -215,7 +215,7 @@ public sealed partial class OrderDetailViewModel : AppViewModelBase
         if (result is { IsSuccess: true, Content: not null })
         {
             Update(result.Content);
-            await dialog.Toast("引き渡し待ちにしました");
+            await dialog.ToastAsync("引き渡し待ちにしました");
         }
     }
 
@@ -310,7 +310,7 @@ public sealed partial class OrderDetailViewModel : AppViewModelBase
         if (result is { IsSuccess: true, Content: not null })
         {
             Update(result.Content);
-            await dialog.Toast("前受金を受け取りました");
+            await dialog.ToastAsync("前受金を受け取りました");
         }
     }
 
@@ -332,7 +332,7 @@ public sealed partial class OrderDetailViewModel : AppViewModelBase
         if (result is { IsSuccess: true, Content: not null })
         {
             Update(result.Content);
-            await dialog.Toast("前受金を返しました");
+            await dialog.ToastAsync("前受金を返しました");
         }
     }
 
@@ -363,7 +363,7 @@ public sealed partial class OrderDetailViewModel : AppViewModelBase
         if (result is { IsSuccess: true, Content: not null })
         {
             Update(result.Content);
-            await dialog.Toast("キャンセルしました");
+            await dialog.ToastAsync("キャンセルしました");
         }
         else if (refunded is not null)
         {

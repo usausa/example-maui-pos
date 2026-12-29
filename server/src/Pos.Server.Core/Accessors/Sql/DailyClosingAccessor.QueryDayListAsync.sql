@@ -19,145 +19,157 @@ SELECT
     COALESCE(c.HasLateTransactions, 0) AS HasLateTransactions,
     c.ClosedAt AS ClosedAt,
     c.ClosedBy AS ClosedBy
-FROM
-    (
+FROM (
+    SELECT
+        StoreId,
+        BusinessDate
+    FROM
+        Shifts
+    WHERE
+        1 = 1
+/*% if (IsNotNull(storeId)) { */
+        AND StoreId = /*@ storeId */''
+/*% } */
+/*% if (IsNotNull(from)) { */
+        AND BusinessDate >= /*@ from */''
+/*% } */
+/*% if (IsNotNull(to)) { */
+        AND BusinessDate <= /*@ to */''
+/*% } */
+    UNION
+    SELECT
+        StoreId,
+        BusinessDate
+    FROM
+        Transactions
+    WHERE
+        1 = 1
+/*% if (IsNotNull(storeId)) { */
+        AND StoreId = /*@ storeId */''
+/*% } */
+/*% if (IsNotNull(from)) { */
+        AND BusinessDate >= /*@ from */''
+/*% } */
+/*% if (IsNotNull(to)) { */
+        AND BusinessDate <= /*@ to */''
+/*% } */
+    UNION
+    SELECT
+        StoreId,
+        BusinessDate
+    FROM
+        DailyClosings
+    WHERE
+        1 = 1
+/*% if (IsNotNull(storeId)) { */
+        AND StoreId = /*@ storeId */''
+/*% } */
+/*% if (IsNotNull(from)) { */
+        AND BusinessDate >= /*@ from */''
+/*% } */
+/*% if (IsNotNull(to)) { */
+        AND BusinessDate <= /*@ to */''
+/*% } */
+    ) d
+LEFT JOIN DailyClosings c ON
+    c.StoreId = d.StoreId
+    AND c.BusinessDate = d.BusinessDate
+LEFT JOIN (
+    SELECT
+        x.StoreId,
+        x.BusinessDate,
+        COUNT(*) AS ShiftCount,
+        SUM(CASE WHEN sh.Status = 'Open' THEN 1 ELSE 0 END) AS OpenShiftCount
+    FROM (
         SELECT
             StoreId,
-            BusinessDate
+            BusinessDate,
+            Id AS ShiftId
         FROM
             Shifts
         WHERE
             1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
             AND StoreId = /*@ storeId */''
 /*% } */
-/*% if (from != null) { */
+/*% if (IsNotNull(from)) { */
             AND BusinessDate >= /*@ from */''
 /*% } */
-/*% if (to != null) { */
+/*% if (IsNotNull(to)) { */
             AND BusinessDate <= /*@ to */''
 /*% } */
         UNION
-        SELECT
-            StoreId,
-            BusinessDate
-        FROM
-            Transactions
-        WHERE
-            1 = 1
-/*% if (storeId != null) { */
-            AND StoreId = /*@ storeId */''
-/*% } */
-/*% if (from != null) { */
-            AND BusinessDate >= /*@ from */''
-/*% } */
-/*% if (to != null) { */
-            AND BusinessDate <= /*@ to */''
-/*% } */
-        UNION
-        SELECT
-            StoreId,
-            BusinessDate
-        FROM
-            DailyClosings
-        WHERE
-            1 = 1
-/*% if (storeId != null) { */
-            AND StoreId = /*@ storeId */''
-/*% } */
-/*% if (from != null) { */
-            AND BusinessDate >= /*@ from */''
-/*% } */
-/*% if (to != null) { */
-            AND BusinessDate <= /*@ to */''
-/*% } */
-    ) d
-    LEFT JOIN DailyClosings c ON c.StoreId = d.StoreId AND c.BusinessDate = d.BusinessDate
-    LEFT JOIN (
-        SELECT
-            x.StoreId,
-            x.BusinessDate,
-            COUNT(*) AS ShiftCount,
-            SUM(CASE WHEN sh.Status = 'Open' THEN 1 ELSE 0 END) AS OpenShiftCount
-        FROM
-            (
-                SELECT
-                    StoreId,
-                    BusinessDate,
-                    Id AS ShiftId
-                FROM
-                    Shifts
-                WHERE
-                    1 = 1
-/*% if (storeId != null) { */
-                    AND StoreId = /*@ storeId */''
-/*% } */
-/*% if (from != null) { */
-                    AND BusinessDate >= /*@ from */''
-/*% } */
-/*% if (to != null) { */
-                    AND BusinessDate <= /*@ to */''
-/*% } */
-                UNION
-                SELECT
-                    StoreId,
-                    BusinessDate,
-                    ShiftId
-                FROM
-                    Transactions
-                WHERE
-                    1 = 1
-/*% if (storeId != null) { */
-                    AND StoreId = /*@ storeId */''
-/*% } */
-/*% if (from != null) { */
-                    AND BusinessDate >= /*@ from */''
-/*% } */
-/*% if (to != null) { */
-                    AND BusinessDate <= /*@ to */''
-/*% } */
-            ) x
-            JOIN Shifts sh ON sh.Id = x.ShiftId
-        GROUP BY
-            x.StoreId,
-            x.BusinessDate
-    ) s ON s.StoreId = d.StoreId AND s.BusinessDate = d.BusinessDate
-    LEFT JOIN (
         SELECT
             StoreId,
             BusinessDate,
-            SUM(CASE WHEN Status = 'Completed' AND Type = 'Sale' THEN 1 ELSE 0 END) AS SalesCount,
-            SUM(CASE WHEN Status = 'Completed' AND Type = 'Return' THEN 1 ELSE 0 END) AS ReturnCount,
-            SUM(CASE WHEN Status = 'Voided' THEN 1 ELSE 0 END) AS VoidCount,
-            COUNT(DISTINCT CASE WHEN Status = 'Completed' THEN CustomerId END) AS CustomerCount,
-            SUM(CASE WHEN Status = 'Completed' AND Type = 'Sale' THEN Total ELSE 0 END) AS SalesTotal,
-            SUM(CASE WHEN Status = 'Completed' AND Type = 'Return' THEN Total ELSE 0 END) AS ReturnsTotal,
-            SUM(CASE WHEN Status <> 'Completed' THEN 0 WHEN Type = 'Sale' THEN Total ELSE -Total END) AS NetSales,
-            SUM(CASE WHEN Status <> 'Completed' THEN 0 WHEN Type = 'Sale' THEN DiscountTotal ELSE -DiscountTotal END) AS DiscountTotal,
-            SUM(CASE WHEN Status <> 'Completed' THEN 0 WHEN Type = 'Sale' THEN TaxTotal ELSE -TaxTotal END) AS TaxTotal,
-            SUM(CASE WHEN Status = 'Completed' THEN PointsEarned ELSE 0 END) AS PointsEarned,
-            SUM(CASE WHEN Status = 'Completed' THEN PointsRedeemed ELSE 0 END) AS PointsRedeemed
+            ShiftId
         FROM
             Transactions
         WHERE
             1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
             AND StoreId = /*@ storeId */''
 /*% } */
-/*% if (from != null) { */
+/*% if (IsNotNull(from)) { */
             AND BusinessDate >= /*@ from */''
 /*% } */
-/*% if (to != null) { */
+/*% if (IsNotNull(to)) { */
             AND BusinessDate <= /*@ to */''
 /*% } */
-        GROUP BY
-            StoreId,
-            BusinessDate
-    ) t ON t.StoreId = d.StoreId AND t.BusinessDate = d.BusinessDate
-    LEFT JOIN Stores st ON st.Id = d.StoreId
+        ) x
+    JOIN Shifts sh ON
+        sh.Id = x.ShiftId
+    GROUP BY
+        x.StoreId,
+        x.BusinessDate
+    ) s ON
+    s.StoreId = d.StoreId
+    AND s.BusinessDate = d.BusinessDate
+LEFT JOIN (
+    SELECT
+        StoreId,
+        BusinessDate,
+        SUM(CASE WHEN Status = 'Completed' AND Type = 'Sale' THEN 1 ELSE 0 END) AS SalesCount,
+        SUM(CASE WHEN Status = 'Completed' AND Type = 'Return' THEN 1 ELSE 0 END) AS ReturnCount,
+        SUM(CASE WHEN Status = 'Voided' THEN 1 ELSE 0 END) AS VoidCount,
+        COUNT(DISTINCT CASE WHEN Status = 'Completed' THEN CustomerId END) AS CustomerCount,
+        SUM(CASE WHEN Status = 'Completed' AND Type = 'Sale' THEN Total ELSE 0 END) AS SalesTotal,
+        SUM(CASE WHEN Status = 'Completed' AND Type = 'Return' THEN Total ELSE 0 END) AS ReturnsTotal,
+        SUM(CASE WHEN Status <> 'Completed' THEN 0 WHEN Type = 'Sale' THEN Total ELSE -Total END) AS NetSales,
+        SUM(
+            CASE
+                WHEN Status <> 'Completed' THEN 0
+                WHEN Type = 'Sale' THEN DiscountTotal
+                ELSE -DiscountTotal
+            END
+        ) AS DiscountTotal,
+        SUM(CASE WHEN Status <> 'Completed' THEN 0 WHEN Type = 'Sale' THEN TaxTotal ELSE -TaxTotal END) AS TaxTotal,
+        SUM(CASE WHEN Status = 'Completed' THEN PointsEarned ELSE 0 END) AS PointsEarned,
+        SUM(CASE WHEN Status = 'Completed' THEN PointsRedeemed ELSE 0 END) AS PointsRedeemed
+    FROM
+        Transactions
+    WHERE
+        1 = 1
+/*% if (IsNotNull(storeId)) { */
+        AND StoreId = /*@ storeId */''
+/*% } */
+/*% if (IsNotNull(from)) { */
+        AND BusinessDate >= /*@ from */''
+/*% } */
+/*% if (IsNotNull(to)) { */
+        AND BusinessDate <= /*@ to */''
+/*% } */
+    GROUP BY
+        StoreId,
+        BusinessDate
+    ) t ON
+    t.StoreId = d.StoreId
+    AND t.BusinessDate = d.BusinessDate
+LEFT JOIN Stores st ON
+    st.Id = d.StoreId
 WHERE
     1 = 1
-/*% if (status != null) { */
+/*% if (IsNotNull(status)) { */
     AND (CASE WHEN c.Id IS NULL THEN 'Open' ELSE 'Closed' END) = /*@ status */''
 /*% } */
 ORDER BY
@@ -169,4 +181,7 @@ ORDER BY
     BusinessDate,
 /*% } */
     st.Code
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

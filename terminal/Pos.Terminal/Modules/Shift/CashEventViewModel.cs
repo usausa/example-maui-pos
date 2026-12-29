@@ -107,7 +107,7 @@ public sealed partial class CashEventViewModel : AppViewModelBase
         }
 
         await shifts.AddCashEventAsync(Type, amount, ReasonText);
-        await dialog.Toast($"{ViewHelper.Name(Type)}を登録しました");
+        await dialog.ToastAsync($"{ViewHelper.Name(Type)}を登録しました");
         await Navigator.ForwardAsync(ViewId.Menu);
     }
 }

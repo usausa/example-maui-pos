@@ -1,6 +1,16 @@
-INSERT INTO
-    PurchaseOrders
-    (Id, StoreId, Seq, PurchaseOrderNo, SupplierId, Status, ExpectedDate, Note, CreatedAt, UpdatedAt, Version)
+INSERT INTO PurchaseOrders (
+    Id,
+    StoreId,
+    Seq,
+    PurchaseOrderNo,
+    SupplierId,
+    Status,
+    ExpectedDate,
+    Note,
+    CreatedAt,
+    UpdatedAt,
+    Version
+)
 SELECT
     /*@ id */'',
     /*@ storeId */'',

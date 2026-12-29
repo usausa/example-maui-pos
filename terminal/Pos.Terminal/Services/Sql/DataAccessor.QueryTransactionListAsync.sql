@@ -4,15 +4,16 @@ FROM
     Transactions
 WHERE
     1 = 1
-/*% if (shiftId != null) { */
+/*% if (IsNotNull(shiftId)) { */
     AND ShiftId = /*@ shiftId */''
 /*% } */
-/*% if (businessDate != null) { */
+/*% if (IsNotNull(businessDate)) { */
     AND BusinessDate = /*@ businessDate */''
 /*% } */
-/*% if (type != null) { */
+/*% if (IsNotNull(type)) { */
     AND Type = /*@ type */''
 /*% } */
 ORDER BY
     TransactedAt DESC
-LIMIT /*@ limit */100
+LIMIT
+    /*@ limit */100

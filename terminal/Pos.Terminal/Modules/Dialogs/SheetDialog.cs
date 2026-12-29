@@ -15,20 +15,35 @@ public sealed class SheetDialog : IDialog
         this.popupNavigator = popupNavigator;
     }
 
-    public ValueTask InformationAsync(string message, string? title = null, string ok = "OK") =>
-        popupNavigator.PopupAsync(DialogId.Message, new MessageParameter(message, title, ok));
+    public async ValueTask InformationAsync(string message, string? title = null, string ok = "OK", CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
 
-    public ValueTask<bool> ConfirmAsync(string message, string? title = null, string ok = "OK", string cancel = "Cancel", bool defaultPositive = false) =>
-        popupNavigator.PopupAsync<ConfirmParameter, bool>(DialogId.Confirm, new ConfirmParameter(message, title, ok, cancel));
+        await using var registration = RegisterClose(token);
+        await popupNavigator.PopupAsync(DialogId.Message, new MessageParameter(message, title, ok));
 
-    public ValueTask<Confirm3Result> Confirm3Async(string message, string? title = null, string ok = "Yes", string cancel = "No", string neutral = "Maybe", bool defaultPositive = false) =>
-        inner.Confirm3Async(message, title, ok, cancel, neutral, defaultPositive);
+        token.ThrowIfCancellationRequested();
+    }
 
-    public ValueTask<int> SelectAsync(string[] items, int selected = -1, string? title = null, string? cancel = null) =>
-        inner.SelectAsync(items, selected, title, cancel);
+    public async ValueTask<bool> ConfirmAsync(string message, string? title = null, string ok = "OK", string cancel = "Cancel", bool defaultPositive = false, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
 
-    public ValueTask<PromptResult> PromptAsync(string? defaultValue = null, string? message = null, string? title = null, string ok = "OK", string cancel = "Cancel", string? placeHolder = null, PromptParameter? parameter = null) =>
-        inner.PromptAsync(defaultValue, message, title, ok, cancel, placeHolder, parameter);
+        await using var registration = RegisterClose(token);
+        var result = await popupNavigator.PopupAsync<ConfirmParameter, bool>(DialogId.Confirm, new ConfirmParameter(message, title, ok, cancel));
+
+        token.ThrowIfCancellationRequested();
+        return result;
+    }
+
+    public ValueTask<Confirm3Result> Confirm3Async(string message, string? title = null, string ok = "Yes", string cancel = "No", string neutral = "Maybe", bool defaultPositive = false, CancellationToken token = default) =>
+        inner.Confirm3Async(message, title, ok, cancel, neutral, defaultPositive, token);
+
+    public ValueTask<int> SelectAsync(string[] items, int selected = -1, string? title = null, string? cancel = null, CancellationToken token = default) =>
+        inner.SelectAsync(items, selected, title, cancel, token);
+
+    public ValueTask<PromptResult> PromptAsync(string? defaultValue = null, string? message = null, string? title = null, string ok = "OK", string cancel = "Cancel", string? placeHolder = null, PromptParameter? parameter = null, CancellationToken token = default) =>
+        inner.PromptAsync(defaultValue, message, title, ok, cancel, placeHolder, parameter, token);
 
     public IDisposable Indicator() => inner.Indicator();
 
@@ -41,6 +56,9 @@ public sealed class SheetDialog : IDialog
     public void Snackbar(string message, int duration = 1000, Color? color = null, Color? textColor = null) =>
         inner.Snackbar(message, duration, color, textColor);
 
-    public ValueTask Toast(string text, bool longDuration = false, double textSize = 14) =>
-        inner.Toast(text, longDuration, textSize);
+    public ValueTask ToastAsync(string text, bool longDuration = false, double textSize = 14) =>
+        inner.ToastAsync(text, longDuration, textSize);
+
+    private CancellationTokenRegistration RegisterClose(CancellationToken token) =>
+        token.Register(() => _ = popupNavigator.CloseAsync().AsTask(), true);
 }

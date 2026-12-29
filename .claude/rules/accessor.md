@@ -82,8 +82,9 @@ paths:
 - 後から増えた列で既存の行の値を補完するときは、`BackfillXxx` を使う
 - サーバの `SqlHelper` には、2-way SQL の `/*# */` から呼ぶ SQL 断片だけを置く
 - 1 件の書き込みでも Service がトランザクションを張るとき (取込と同じ形の商品の登録と更新) は、`tx` を受ける形だけでよい
-- 更新後の行を使う更新は `UPDATE ... RETURNING *` を `[QueryFirst]` で受け、更新してから再取得しない (再取得までの間に削除される余地がある)
-- 更新の引数は列ごとに渡す (`/*@ entity.Prop */` にはコンバータが効かない)
+- 更新後の行を使う更新は `UPDATE ... RETURNING *` を `[QueryFirstOrDefault]` で受け、更新してから再取得しない (再取得までの間に削除される余地がある)
+- 呼び出し側の entity の値を書く登録・更新は、書く列が一部でも entity をそのまま渡し (SQL は entity のプロパティを `/*@ Prop */` で参照する)、書いた時刻のように entity にまだ入れない値だけを別の引数にする
+- 要求の値・計算した値や、いくつもの所から組み立てた値を書く書き込みと、entity からキーだけを取る書き込みは、列ごとに渡す
 - 日付は `DateOnlyTextConverter`、日時は `DateTimeTextConverter` で文字列にする
 - 差分同期の一覧は `updatedSince` と `includeDeleted` を受けて `UpdatedAt` で絞る
 - 差分同期のページングする一覧は `UpdatedAt, Id` の順に返す

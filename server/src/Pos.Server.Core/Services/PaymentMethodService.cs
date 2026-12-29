@@ -52,19 +52,7 @@ public sealed class PaymentMethodService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return await ServiceHelper.UpdateAsync(
             dialect,
-            () => masterAccessor.UpdatePaymentMethodAsync(
-                entity.Id,
-                entity.Code,
-                entity.Name,
-                entity.ShortName,
-                entity.Kind,
-                entity.AllowsChange,
-                entity.RequiresReference,
-                entity.IsActive,
-                entity.SortOrder,
-                entity.UpdatedAt,
-                entity.Version,
-                cancellationToken),
+            () => masterAccessor.UpdatePaymentMethodAsync(entity, cancellationToken),
             async () => await masterAccessor.QueryPaymentMethodAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 

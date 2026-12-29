@@ -76,7 +76,7 @@ public sealed class TerminalService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return await ServiceHelper.UpdateAsync(
             dialect,
-            () => masterAccessor.UpdateTerminalAsync(entity.Id, entity.StoreId, entity.TerminalNo, entity.Name, entity.IsActive, entity.UpdatedAt, entity.Version, cancellationToken),
+            () => masterAccessor.UpdateTerminalAsync(entity, cancellationToken),
             async () => await masterAccessor.QueryTerminalAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 

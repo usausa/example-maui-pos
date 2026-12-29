@@ -105,7 +105,7 @@ paths:
 
 - 確認と情報は、`IDialog` の `AskAsync` と `InformationAsync` で出す
 - ViewModel から `Confirm` と `Message` のシートを `IPopupNavigator` で開かない (`SheetDialog` が `AskAsync` と `InformationAsync` をこれらのシートに変換するため)
-- 操作の完了は `Toast` で表示する
+- 操作の完了は `ToastAsync` で表示する
 - 入力の不足や失敗は `InformationAsync` で表示する
 - 取り消しにくい操作の前は `AskAsync` で確認し、OK のボタンに操作の動詞を入れる
 - 控えが要る結果 (受注番号) は `InformationAsync` で表示する

@@ -41,7 +41,7 @@ public sealed class SupplierService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return ServiceHelper.UpdateAsync(
             dialect,
-            () => masterAccessor.UpdateSupplierAsync(entity.Id, entity.Code, entity.Name, entity.Phone, entity.Email, entity.Note, entity.IsActive, entity.UpdatedAt, entity.Version, cancellationToken),
+            () => masterAccessor.UpdateSupplierAsync(entity, cancellationToken),
             async () => await masterAccessor.QuerySupplierAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 

@@ -124,7 +124,7 @@ public sealed partial class CustomerSelectViewModel : AppViewModelBase
     private async Task ApplyAsync(CustomerListResponseItem customer)
     {
         SalesContext.Cart.Customer = customer;
-        await dialog.Toast($"👤 {customer.Name} ({ViewHelper.Points(customer.PointBalance)})");
+        await dialog.ToastAsync($"👤 {customer.Name} ({ViewHelper.Points(customer.PointBalance)})");
         await Navigator.ForwardAsync(returnTo);
     }
 

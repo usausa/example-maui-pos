@@ -27,11 +27,11 @@ public sealed partial class DailyClosingAccessor
     // DailyClosing
     //--------------------------------------------------------------------------------
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(DailyClosingEntity))]
     public partial ValueTask<DailyClosingEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<DailyClosingEntity?> QueryByBusinessDateAsync(Guid storeId, DateOnly businessDate, CancellationToken cancellationToken);
 
     // 店舗 × 営業日の一意インデックスで、締め済みなら重複エラーになる

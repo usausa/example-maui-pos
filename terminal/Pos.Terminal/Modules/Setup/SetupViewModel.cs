@@ -209,7 +209,7 @@ public sealed partial class SetupViewModel : AppViewModelBase
 
             if (result.IsSuccess)
             {
-                await dialog.Toast($"{paired.Store.Name} {paired.Terminal.Name} として登録しました");
+                await dialog.ToastAsync($"{paired.Store.Name} {paired.Terminal.Name} として登録しました");
             }
             else if (result.IsUnauthorized)
             {

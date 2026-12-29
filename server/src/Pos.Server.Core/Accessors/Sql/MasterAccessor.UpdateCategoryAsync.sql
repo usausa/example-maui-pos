@@ -1,15 +1,15 @@
 UPDATE
     Categories
 SET
-    Code = /*@ code */'',
-    Name = /*@ name */'',
-    ParentId = /*@ parentId */'',
-    SortOrder = /*@ sortOrder */0,
-    UpdatedAt = /*@ updatedAt */'',
+    Code = /*@ Code */'',
+    Name = /*@ Name */'',
+    ParentId = /*@ ParentId */'',
+    SortOrder = /*@ SortOrder */0,
+    UpdatedAt = /*@ UpdatedAt */'',
     Version = Version + 1
 WHERE
-    Id = /*@ id */''
-    AND Version = /*@ version */0
+    Id = /*@ Id */''
+    AND Version = /*@ Version */0
     AND IsDeleted = 0
 RETURNING
     *

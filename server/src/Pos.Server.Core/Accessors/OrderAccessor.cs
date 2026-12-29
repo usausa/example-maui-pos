@@ -19,12 +19,12 @@ public sealed partial class OrderAccessor
     [Query]
     public partial ValueTask<List<OrderEntity>> QueryListAsync(Guid? storeId, OrderStatus? status, bool openOnly, OrderType? type, Guid? customerId, string? keyword, DateTime? orderedFrom, DateTime? orderedTo, OrderSort sort, bool desc, int limit, int offset, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(OrderEntity))]
     public partial ValueTask<OrderEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 
     // 会計した取引から受注を引く
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<OrderEntity?> QueryByTransactionAsync(Guid transactionId, CancellationToken cancellationToken);
 
     // 未完了の受注の状態ごとの件数
@@ -32,7 +32,7 @@ public sealed partial class OrderAccessor
     public partial ValueTask<List<OrderStatusCountView>> QueryStatusSummaryAsync(Guid? storeId, CancellationToken cancellationToken);
 
     // 店舗ごとの連番で受注番号を付けて登録する。1 文の INSERT ... SELECT で採番するので、同時に登録しても番号は重ならない (店舗 × 連番の一意制約でも守る)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<OrderEntity?> InsertAsync(
         DbTransaction tx,
         Guid id,
@@ -54,7 +54,7 @@ public sealed partial class OrderAccessor
         CancellationToken cancellationToken);
 
     // 連絡先・希望日・備考・合計の変更 (未完了のときだけ)。行が返らなければ、ない・完了済み・キャンセル済み・版の不一致
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<OrderEntity?> UpdateAsync(
         DbTransaction tx,
         Guid id,
@@ -69,15 +69,15 @@ public sealed partial class OrderAccessor
         CancellationToken cancellationToken);
 
     // 入荷 (入荷待ちのときだけ)。行が返らなければ、ない・入荷待ちでない
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<OrderEntity?> UpdateArrivedAsync(Guid id, DateTime arrivedAt, DateTime updatedAt, CancellationToken cancellationToken);
 
     // キャンセル (未完了で、前受金がないときだけ)。行が返らなければ、ない・完了済み・キャンセル済み・前受金がある
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<OrderEntity?> UpdateCancelledAsync(Guid id, DateTime cancelledAt, string? cancelReason, DateTime updatedAt, CancellationToken cancellationToken);
 
     // 会計で完了にする (引き渡し待ちで、前受金の残りが会計で充てた額と同じときだけ)。戻り値 null = 引き渡し待ちでないか、前受金が変わった
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<OrderEntity?> UpdateCompletedAsync(DbTransaction tx, Guid id, Guid transactionId, DateTime completedAt, decimal depositApplied, DateTime updatedAt, CancellationToken cancellationToken);
 
     // 会計した取引を取り消したら引き渡し待ちに戻す
@@ -103,7 +103,7 @@ public sealed partial class OrderAccessor
     // Deposit
     //--------------------------------------------------------------------------------
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(OrderDepositEntity))]
     public partial ValueTask<OrderDepositEntity?> QueryDepositAsync(Guid id, CancellationToken cancellationToken);
 
@@ -112,7 +112,7 @@ public sealed partial class OrderAccessor
 
     // 前受金の受取・返金。未完了の受注で、今の前受金の残りが balance で、シフトが開設中のときだけ登録する
     // (同時の受取・返金・キャンセル・会計・精算と重ならない)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<OrderDepositEntity?> InsertDepositAsync(
         Guid id,
         Guid orderId,

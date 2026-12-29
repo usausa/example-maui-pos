@@ -13,13 +13,15 @@ SELECT
     0 AS PointsRedeemed
 FROM
     TransactionPayments p
-    JOIN Transactions t ON t.Id = p.TransactionId
-    JOIN PaymentMethods m ON m.Id = p.PaymentMethodId
+JOIN Transactions t ON
+    t.Id = p.TransactionId
+JOIN PaymentMethods m ON
+    m.Id = p.PaymentMethodId
 WHERE
     t.Status = 'Completed'
     AND t.BusinessDate >= /*@ from */''
     AND t.BusinessDate <= /*@ to */''
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND t.StoreId = /*@ storeId */''
 /*% } */
 GROUP BY

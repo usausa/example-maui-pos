@@ -4,31 +4,29 @@ FROM
     Orders
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND StoreId = /*@ storeId */''
 /*% } */
-/*% if (status != null) { */
+/*% if (IsNotNull(status)) { */
     AND Status = /*@ status */''
 /*% } */
 /*% if (openOnly) { */
     AND Status IN ('Ordered', 'Arrived')
 /*% } */
-/*% if (type != null) { */
+/*% if (IsNotNull(type)) { */
     AND Type = /*@ type */''
 /*% } */
-/*% if (customerId != null) { */
+/*% if (IsNotNull(customerId)) { */
     AND CustomerId = /*@ customerId */''
 /*% } */
-/*% if (keyword != null) { */
-    AND (
-        OrderNo LIKE /*@ keyword */'' ESCAPE '\'
-        OR CustomerName LIKE /*@ keyword */'' ESCAPE '\'
-        OR Phone LIKE /*@ keyword */'' ESCAPE '\'
-    )
+/*% if (IsNotNull(keyword)) { */
+    AND (OrderNo LIKE /*@ keyword */'' ESCAPE '\'
+         OR CustomerName LIKE /*@ keyword */'' ESCAPE '\'
+         OR Phone LIKE /*@ keyword */'' ESCAPE '\')
 /*% } */
-/*% if (orderedFrom != null) { */
+/*% if (IsNotNull(orderedFrom)) { */
     AND OrderedAt >= /*@ orderedFrom */''
 /*% } */
-/*% if (orderedTo != null) { */
+/*% if (IsNotNull(orderedTo)) { */
     AND OrderedAt < /*@ orderedTo */''
 /*% } */

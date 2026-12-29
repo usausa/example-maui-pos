@@ -54,15 +54,15 @@ CREATE INDEX IF NOT EXISTS IX_Terminals_UpdatedAt ON Terminals (UpdatedAt);
 
 -- 端末の登録。ペアリングコードを発行した行が、ペアリングでトークン (のハッシュ) を持つ行になる
 CREATE TABLE IF NOT EXISTS TerminalTokens (
-    Id                TEXT     NOT NULL,
-    TerminalId        TEXT     NOT NULL,
+    Id                TEXT  NOT NULL,
+    TerminalId        TEXT  NOT NULL,
     PairingCode       TEXT,
     PairingExpiresAt  TEXT,
     TokenHash         BLOB,
     DeviceName        TEXT,
     PairedAt          TEXT,
     RevokedAt         TEXT,
-    CreatedAt         TEXT     NOT NULL,
+    CreatedAt         TEXT  NOT NULL,
     PRIMARY KEY (Id),
     FOREIGN KEY (TerminalId) REFERENCES Terminals (Id)
 );
@@ -282,8 +282,8 @@ CREATE TABLE IF NOT EXISTS Shifts (
     Id               TEXT     NOT NULL,
     StoreId          TEXT     NOT NULL,
     TerminalId       TEXT     NOT NULL,
-    Status           TEXT     NOT NULL,   -- Open / Closed
-    BusinessDate     TEXT     NOT NULL,   -- yyyy-MM-dd
+    Status           TEXT     NOT NULL, -- Open / Closed
+    BusinessDate     TEXT     NOT NULL, -- yyyy-MM-dd
     OpenedAt         TEXT     NOT NULL,
     OpenedByStaffId  TEXT     NOT NULL,
     OpeningCash      NUMERIC  NOT NULL,
@@ -292,17 +292,17 @@ CREATE TABLE IF NOT EXISTS Shifts (
     ActualCash       NUMERIC,
     ExpectedCash     NUMERIC,
     Difference       NUMERIC,
-    CashSales        NUMERIC  NOT NULL DEFAULT 0,
-    CashReturns      NUMERIC  NOT NULL DEFAULT 0,
-    PaidIn           NUMERIC  NOT NULL DEFAULT 0,
-    PaidOut          NUMERIC  NOT NULL DEFAULT 0,
-    DepositCashIn    NUMERIC  NOT NULL DEFAULT 0,   -- 現金で受け取った前受金
-    DepositCashOut   NUMERIC  NOT NULL DEFAULT 0,   -- 現金で返した前受金
-    SalesCount       INTEGER  NOT NULL DEFAULT 0,
-    ReturnCount      INTEGER  NOT NULL DEFAULT 0,
-    VoidCount        INTEGER  NOT NULL DEFAULT 0,
-    SalesTotal       NUMERIC  NOT NULL DEFAULT 0,
-    ReturnsTotal     NUMERIC  NOT NULL DEFAULT 0,
+    CashSales        NUMERIC  NOT NULL  DEFAULT 0,
+    CashReturns      NUMERIC  NOT NULL  DEFAULT 0,
+    PaidIn           NUMERIC  NOT NULL  DEFAULT 0,
+    PaidOut          NUMERIC  NOT NULL  DEFAULT 0,
+    DepositCashIn    NUMERIC  NOT NULL  DEFAULT 0, -- 現金で受け取った前受金
+    DepositCashOut   NUMERIC  NOT NULL  DEFAULT 0, -- 現金で返した前受金
+    SalesCount       INTEGER  NOT NULL  DEFAULT 0,
+    ReturnCount      INTEGER  NOT NULL  DEFAULT 0,
+    VoidCount        INTEGER  NOT NULL  DEFAULT 0,
+    SalesTotal       NUMERIC  NOT NULL  DEFAULT 0,
+    ReturnsTotal     NUMERIC  NOT NULL  DEFAULT 0,
     Note             TEXT,
     CreatedAt        TEXT     NOT NULL,
     UpdatedAt        TEXT     NOT NULL,
@@ -326,7 +326,7 @@ CREATE TABLE IF NOT EXISTS ShiftDenominations (
 CREATE TABLE IF NOT EXISTS CashEvents (
     Id          TEXT     NOT NULL,
     ShiftId     TEXT     NOT NULL,
-    Type        TEXT     NOT NULL,   -- PaidIn / PaidOut / NoSale
+    Type        TEXT     NOT NULL, -- PaidIn / PaidOut / NoSale
     Amount      NUMERIC  NOT NULL,
     Reason      TEXT,
     StaffId     TEXT     NOT NULL,
@@ -340,16 +340,16 @@ CREATE INDEX IF NOT EXISTS IX_CashEvents_ShiftId_OccurredAt ON CashEvents (Shift
 
 CREATE TABLE IF NOT EXISTS Transactions (
     Id                     TEXT     NOT NULL,
-    Type                   TEXT     NOT NULL,   -- Sale / Return
-    Status                 TEXT     NOT NULL,   -- Completed / Voided
+    Type                   TEXT     NOT NULL, -- Sale / Return
+    Status                 TEXT     NOT NULL, -- Completed / Voided
     StoreId                TEXT     NOT NULL,
     TerminalId             TEXT     NOT NULL,
     StaffId                TEXT     NOT NULL,
     ShiftId                TEXT     NOT NULL,
     CustomerId             TEXT,
     ReceiptNo              TEXT     NOT NULL,
-    BusinessDate           TEXT     NOT NULL,   -- yyyy-MM-dd
-    TransactedAt           TEXT     NOT NULL,   -- UTC
+    BusinessDate           TEXT     NOT NULL, -- yyyy-MM-dd
+    TransactedAt           TEXT     NOT NULL, -- UTC
     OriginalTransactionId  TEXT,
     Subtotal               NUMERIC  NOT NULL,
     DiscountTotal          NUMERIC  NOT NULL,
@@ -391,7 +391,7 @@ CREATE TABLE IF NOT EXISTS TransactionLines (
     ProductCode              TEXT     NOT NULL,
     ProductName              TEXT     NOT NULL,
     CategoryId               TEXT     NOT NULL,
-    Kind                     TEXT     NOT NULL,   -- Goods / Service
+    Kind                     TEXT     NOT NULL, -- Goods / Service
     ListPrice                NUMERIC  NOT NULL,
     UnitPrice                NUMERIC  NOT NULL,
     Quantity                 NUMERIC  NOT NULL,
@@ -406,7 +406,7 @@ CREATE TABLE IF NOT EXISTS TransactionLines (
     PointsRedeemed           INTEGER  NOT NULL,
     PointsEarned             INTEGER  NOT NULL,
     OriginalLineId           TEXT,
-    ReturnedQuantity         NUMERIC  NOT NULL DEFAULT 0,
+    ReturnedQuantity         NUMERIC  NOT NULL  DEFAULT 0,
     Note                     TEXT,
     PRIMARY KEY (Id),
     UNIQUE (TransactionId, LineNo),
@@ -432,7 +432,7 @@ CREATE TABLE IF NOT EXISTS TransactionDiscounts (
     DiscountId         TEXT,
     SortNo             INTEGER  NOT NULL,
     Name               TEXT     NOT NULL,
-    Type               TEXT     NOT NULL,   -- Amount / Percent
+    Type               TEXT     NOT NULL, -- Amount / Percent
     Value              NUMERIC  NOT NULL,
     Amount             NUMERIC  NOT NULL,
     Reason             TEXT,
@@ -491,9 +491,9 @@ CREATE TABLE IF NOT EXISTS TransactionDeliveries (
 CREATE TABLE IF NOT EXISTS DailyClosings (
     Id                   TEXT     NOT NULL,
     StoreId              TEXT     NOT NULL,
-    BusinessDate         TEXT     NOT NULL,   -- yyyy-MM-dd
+    BusinessDate         TEXT     NOT NULL, -- yyyy-MM-dd
     ClosedAt             TEXT     NOT NULL,
-    ClosedBy             TEXT,                -- 管理画面のアカウント名 (認証を無効にしているときは NULL)
+    ClosedBy             TEXT, -- 管理画面のアカウント名 (認証を無効にしているときは NULL)
     ShiftCount           INTEGER  NOT NULL,
     SalesCount           INTEGER  NOT NULL,
     ReturnCount          INTEGER  NOT NULL,
@@ -506,7 +506,7 @@ CREATE TABLE IF NOT EXISTS DailyClosings (
     TaxTotal             NUMERIC  NOT NULL,
     PointsEarned         INTEGER  NOT NULL,
     PointsRedeemed       INTEGER  NOT NULL,
-    HasLateTransactions  INTEGER  NOT NULL DEFAULT 0,   -- 締め後に同じ営業日の取引が届いた
+    HasLateTransactions  INTEGER  NOT NULL  DEFAULT 0, -- 締め後に同じ営業日の取引が届いた
     CreatedAt            TEXT     NOT NULL,
     UpdatedAt            TEXT     NOT NULL,
     PRIMARY KEY (Id),
@@ -547,15 +547,15 @@ CREATE TABLE IF NOT EXISTS Orders (
     Id             TEXT     NOT NULL,
     StoreId        TEXT     NOT NULL,
     Seq            INTEGER  NOT NULL,
-    OrderNo        TEXT     NOT NULL,   -- {店舗コード}-O-{連番:000000}
+    OrderNo        TEXT     NOT NULL, -- {店舗コード}-O-{連番:000000}
     TerminalId     TEXT,
     StaffId        TEXT     NOT NULL,
     CustomerId     TEXT,
     CustomerName   TEXT     NOT NULL,
     Phone          TEXT,
-    Type           TEXT     NOT NULL,   -- BackOrder / Hold
-    Status         TEXT     NOT NULL,   -- Ordered / Arrived / Completed / Cancelled
-    RequestedDate  TEXT,                -- yyyy-MM-dd
+    Type           TEXT     NOT NULL, -- BackOrder / Hold
+    Status         TEXT     NOT NULL, -- Ordered / Arrived / Completed / Cancelled
+    RequestedDate  TEXT, -- yyyy-MM-dd
     Note           TEXT,
     Total          NUMERIC  NOT NULL,
     TransactionId  TEXT,
@@ -599,13 +599,13 @@ CREATE INDEX IF NOT EXISTS IX_OrderLines_OrderId ON OrderLines (OrderId);
 
 -- 受注の前受金 (受取と返金)。受け取った店舗の端末とシフトで記録し、現金は精算の予想現金に入る。会計で充てた分は取引の支払 (Deposit) に残る
 CREATE TABLE IF NOT EXISTS OrderDeposits (
-    Id               TEXT     NOT NULL,   -- 端末が採番
+    Id               TEXT     NOT NULL, -- 端末が採番
     OrderId          TEXT     NOT NULL,
     StoreId          TEXT     NOT NULL,
     TerminalId       TEXT     NOT NULL,
     ShiftId          TEXT     NOT NULL,
     StaffId          TEXT     NOT NULL,
-    Type             TEXT     NOT NULL,   -- Receive / Refund
+    Type             TEXT     NOT NULL, -- Receive / Refund
     PaymentMethodId  TEXT     NOT NULL,
     Kind             TEXT     NOT NULL,
     Amount           NUMERIC  NOT NULL,
@@ -657,9 +657,9 @@ CREATE TABLE IF NOT EXISTS InventoryReceipts (
     Id                 TEXT     NOT NULL,
     StoreId            TEXT     NOT NULL,
     SupplierId         TEXT     NOT NULL,
-    SlipNo             TEXT,                -- 仕入先の納品書番号
-    ExpectedDate       TEXT,                -- yyyy-MM-dd
-    Status             TEXT     NOT NULL,   -- Draft / Received / Cancelled
+    SlipNo             TEXT, -- 仕入先の納品書番号
+    ExpectedDate       TEXT, -- yyyy-MM-dd
+    Status             TEXT     NOT NULL, -- Draft / Received / Cancelled
     Note               TEXT,
     ReceivedAt         TEXT,
     ReceivedByStaffId  TEXT,
@@ -681,9 +681,9 @@ CREATE TABLE IF NOT EXISTS InventoryReceiptLines (
     ProductId         TEXT     NOT NULL,
     ProductCode       TEXT     NOT NULL,
     ProductName       TEXT     NOT NULL,
-    Quantity          NUMERIC  NOT NULL,   -- 予定の数
-    ReceivedQuantity  NUMERIC,             -- 受領した数 (受領まで NULL)
-    Cost              NUMERIC,             -- 仕入単価
+    Quantity          NUMERIC  NOT NULL, -- 予定の数
+    ReceivedQuantity  NUMERIC, -- 受領した数 (受領まで NULL)
+    Cost              NUMERIC, -- 仕入単価
     PRIMARY KEY (Id),
     FOREIGN KEY (ReceiptId) REFERENCES InventoryReceipts (Id),
     FOREIGN KEY (ProductId) REFERENCES Products (Id)
@@ -695,14 +695,14 @@ CREATE TABLE IF NOT EXISTS PurchaseOrders (
     Id               TEXT     NOT NULL,
     StoreId          TEXT     NOT NULL,
     Seq              INTEGER  NOT NULL,
-    PurchaseOrderNo  TEXT     NOT NULL,   -- {店舗コード}-P-{連番:000000}
+    PurchaseOrderNo  TEXT     NOT NULL, -- {店舗コード}-P-{連番:000000}
     SupplierId       TEXT     NOT NULL,
-    Status           TEXT     NOT NULL,   -- Draft / Ordered / Received / Cancelled
-    ExpectedDate     TEXT,                -- yyyy-MM-dd (希望納期)
+    Status           TEXT     NOT NULL, -- Draft / Ordered / Received / Cancelled
+    ExpectedDate     TEXT, -- yyyy-MM-dd (希望納期)
     Note             TEXT,
     OrderedAt        TEXT,
-    OrderedBy        TEXT,                -- 発注した管理画面のアカウント名 (認証を無効にしているときは NULL)
-    ReceiptId        TEXT,                -- 発注で作った入荷予定
+    OrderedBy        TEXT, -- 発注した管理画面のアカウント名 (認証を無効にしているときは NULL)
+    ReceiptId        TEXT, -- 発注で作った入荷予定
     CancelledAt      TEXT,
     CreatedAt        TEXT     NOT NULL,
     UpdatedAt        TEXT     NOT NULL,
@@ -720,12 +720,12 @@ CREATE INDEX IF NOT EXISTS IX_PurchaseOrders_ReceiptId ON PurchaseOrders (Receip
 CREATE TABLE IF NOT EXISTS PurchaseOrderLines (
     Id               TEXT     NOT NULL,
     PurchaseOrderId  TEXT     NOT NULL,
-    LineNo           INTEGER  NOT NULL,   -- 入荷予定の明細と同じ番号
+    LineNo           INTEGER  NOT NULL, -- 入荷予定の明細と同じ番号
     ProductId        TEXT     NOT NULL,
     ProductCode      TEXT     NOT NULL,
     ProductName      TEXT     NOT NULL,
     Quantity         NUMERIC  NOT NULL,
-    Cost             NUMERIC,             -- 仕入単価
+    Cost             NUMERIC, -- 仕入単価
     PRIMARY KEY (Id),
     FOREIGN KEY (PurchaseOrderId) REFERENCES PurchaseOrders (Id),
     FOREIGN KEY (ProductId) REFERENCES Products (Id)
@@ -737,9 +737,9 @@ CREATE TABLE IF NOT EXISTS InventoryTransfers (
     Id                 TEXT     NOT NULL,
     FromStoreId        TEXT     NOT NULL,
     Seq                INTEGER  NOT NULL,
-    TransferNo         TEXT     NOT NULL,   -- {出荷店コード}-T-{連番:000000}
+    TransferNo         TEXT     NOT NULL, -- {出荷店コード}-T-{連番:000000}
     ToStoreId          TEXT     NOT NULL,
-    Status             TEXT     NOT NULL,   -- Requested / Shipped / Received / Cancelled
+    Status             TEXT     NOT NULL, -- Requested / Shipped / Received / Cancelled
     Note               TEXT,
     ShippedAt          TEXT,
     ShippedByStaffId   TEXT,
@@ -766,8 +766,8 @@ CREATE TABLE IF NOT EXISTS InventoryTransferLines (
     ProductId         TEXT     NOT NULL,
     ProductCode       TEXT     NOT NULL,
     ProductName       TEXT     NOT NULL,
-    Quantity          NUMERIC  NOT NULL,   -- 依頼・出荷の数
-    ReceivedQuantity  NUMERIC,             -- 受領した数 (受領まで NULL)
+    Quantity          NUMERIC  NOT NULL, -- 依頼・出荷の数
+    ReceivedQuantity  NUMERIC, -- 受領した数 (受領まで NULL)
     PRIMARY KEY (Id),
     FOREIGN KEY (TransferId) REFERENCES InventoryTransfers (Id),
     FOREIGN KEY (ProductId) REFERENCES Products (Id)
@@ -778,7 +778,7 @@ CREATE TABLE IF NOT EXISTS InventoryChanges (
     Id               TEXT     NOT NULL,
     StoreId          TEXT     NOT NULL,
     ProductId        TEXT     NOT NULL,
-    Type             TEXT     NOT NULL,   -- Sale / Return / Void / PhysicalCount / Adjustment / Receive / TransferOut / TransferIn
+    Type             TEXT     NOT NULL, -- Sale / Return / Void / PhysicalCount / Adjustment / Receive / TransferOut / TransferIn
     QuantityDelta    NUMERIC  NOT NULL,
     QuantityAfter    NUMERIC  NOT NULL,
     ReasonId         TEXT,
@@ -795,7 +795,8 @@ CREATE TABLE IF NOT EXISTS InventoryChanges (
     FOREIGN KEY (ReasonId) REFERENCES AdjustmentReasons (Id),
     FOREIGN KEY (StaffId) REFERENCES Staff (Id)
 );
-CREATE INDEX IF NOT EXISTS IX_InventoryChanges_StoreId_ProductId_OccurredAt ON InventoryChanges (StoreId, ProductId, OccurredAt DESC);
+CREATE INDEX IF NOT EXISTS IX_InventoryChanges_StoreId_ProductId_OccurredAt
+    ON InventoryChanges (StoreId, ProductId, OccurredAt DESC);
 CREATE INDEX IF NOT EXISTS IX_InventoryChanges_ReferenceId ON InventoryChanges (ReferenceId);
 
 -- 名前を変えた索引の古い名前 (前の版の DB に残ると、同じ索引が 2 つになる)

@@ -8,8 +8,10 @@ SELECT
     COUNT(DISTINCT CASE WHEN t.Type = 'Return' THEN t.Id END) AS ReturnCount
 FROM
     TransactionPayments p
-    JOIN Transactions t ON t.Id = p.TransactionId
-    JOIN PaymentMethods m ON m.Id = p.PaymentMethodId
+JOIN Transactions t ON
+    t.Id = p.TransactionId
+JOIN PaymentMethods m ON
+    m.Id = p.PaymentMethodId
 WHERE
     t.ShiftId = /*@ shiftId */''
     AND t.Status = 'Completed'

@@ -1,15 +1,15 @@
 UPDATE
     Settings
 SET
-    CompanyName = /*@ companyName */'',
-    Currency = /*@ currency */'',
-    TaxRounding = /*@ taxRounding */'',
-    PointBasis = /*@ pointBasis */'',
-    BusinessDayStartTime = /*@ businessDayStartTime */'',
-    UpdatedAt = /*@ updatedAt */'',
+    CompanyName = /*@ CompanyName */'',
+    Currency = /*@ Currency */'',
+    TaxRounding = /*@ TaxRounding */'',
+    PointBasis = /*@ PointBasis */'',
+    BusinessDayStartTime = /*@ BusinessDayStartTime */'',
+    UpdatedAt = /*@ UpdatedAt */'',
     Version = Version + 1
 WHERE
     Id = 1
-    AND Version = /*@ version */0
+    AND Version = /*@ Version */0
 RETURNING
     *

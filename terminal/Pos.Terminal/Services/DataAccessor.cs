@@ -25,7 +25,7 @@ public sealed partial class DataAccessor
     // Settings
     //--------------------------------------------------------------------------------
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<SettingsResponse?> QuerySettingsAsync();
 
     [Execute]
@@ -39,7 +39,7 @@ public sealed partial class DataAccessor
     // Stores / Terminals / Staff
     //--------------------------------------------------------------------------------
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<StoreListResponseItem?> QueryStoreAsync(Guid id);
 
     [Execute]
@@ -49,7 +49,7 @@ public sealed partial class DataAccessor
     [Insert(typeof(StoreListResponseItem), Table = "Stores")]
     public partial ValueTask<int> InsertStoreAsync(DbTransaction tx, StoreListResponseItem entity);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<TerminalListResponseItem?> QueryTerminalAsync(Guid id);
 
     [Execute]
@@ -63,7 +63,7 @@ public sealed partial class DataAccessor
     [Query]
     public partial ValueTask<List<StaffListResponseItem>> QueryStaffListAsync(Guid storeId);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<StaffListResponseItem?> QueryStaffAsync(Guid id);
 
     [Execute]
@@ -134,13 +134,13 @@ public sealed partial class DataAccessor
     [ExecuteScalar]
     public partial ValueTask<int> CountProductsAsync();
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<ProductListResponseItem?> QueryProductAsync(Guid id);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<ProductListResponseItem?> QueryProductByBarcodeAsync(string barcode);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<ProductListResponseItem?> QueryProductByCodeAsync(string code);
 
     // keyword は LIKE パターン (コード / JAN / 名称 / かな / 型番)
@@ -158,7 +158,7 @@ public sealed partial class DataAccessor
     // InventoryLevels (自店分)
     //--------------------------------------------------------------------------------
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<InventoryLevelListResponseItem?> QueryInventoryLevelAsync(Guid storeId, Guid productId);
 
     // 数量を置き換える (同期の結果と棚卸の実数)
@@ -183,16 +183,16 @@ public sealed partial class DataAccessor
     [Execute]
     public partial ValueTask<int> UpdateTransactionAsync(DbTransaction tx, Guid id, TransactionStatus status, string payload);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(LocalTransactionEntity))]
     public partial ValueTask<LocalTransactionEntity?> QueryTransactionAsync(Guid id);
 
     // 同じトランザクションで読んでから書き換える (返品済みの数量の増減、送った取引の置き換え)。null = 端末の記録にない (他の端末の取引)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(LocalTransactionEntity))]
     public partial ValueTask<LocalTransactionEntity?> QueryTransactionForUpdateAsync(DbTransaction tx, Guid id);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<LocalTransactionEntity?> QueryTransactionByReceiptNoAsync(string receiptNo);
 
     [Query]
@@ -237,11 +237,11 @@ public sealed partial class DataAccessor
     [Execute]
     public partial ValueTask<int> UpdateShiftClosedAsync(DbTransaction tx, Guid id, DateTime closedAt, Guid closedByStaffId, decimal actualCash, decimal expectedCash, decimal difference, string? note);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(LocalShiftEntity))]
     public partial ValueTask<LocalShiftEntity?> QueryShiftAsync(Guid id);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<LocalShiftEntity?> QueryCurrentShiftAsync(Guid terminalId);
 
     [Query]
@@ -273,7 +273,7 @@ public sealed partial class DataAccessor
     [Insert(typeof(OutboxEntity))]
     public partial ValueTask<int> InsertOutboxAsync(DbTransaction tx, OutboxEntity entity);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(OutboxEntity))]
     public partial ValueTask<OutboxEntity?> QueryOutboxAsync(Guid id);
 
@@ -323,7 +323,7 @@ public sealed partial class DataAccessor
     [Query]
     public partial ValueTask<List<HoldCartEntity>> QueryHoldCartListAsync();
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(HoldCartEntity))]
     public partial ValueTask<HoldCartEntity?> QueryHoldCartAsync(Guid id);
 

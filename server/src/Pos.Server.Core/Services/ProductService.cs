@@ -120,7 +120,7 @@ public sealed class ProductService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return await ServiceHelper.UpdateAsync(
             dialect,
-            () => WriteAsync(tx => UpdateAsync(tx, entity, cancellationToken), cancellationToken),
+            () => WriteAsync(tx => productAccessor.UpdateAsync(tx, entity, cancellationToken), cancellationToken),
             async () => await productAccessor.QueryAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 
@@ -135,32 +135,6 @@ public sealed class ProductService
             await tx.CommitAsync(cancellationToken);
             return result;
         }, cancellationToken);
-
-    private ValueTask<ProductEntity?> UpdateAsync(DbTransaction tx, ProductEntity entity, CancellationToken cancellationToken) =>
-        productAccessor.UpdateAsync(
-            tx,
-            entity.Id,
-            entity.Code,
-            entity.Barcode,
-            entity.Name,
-            entity.Kana,
-            entity.Brand,
-            entity.ModelNo,
-            entity.CategoryId,
-            entity.Kind,
-            entity.Price,
-            entity.TaxIncluded,
-            entity.TaxRateId,
-            entity.Cost,
-            entity.PointRate,
-            entity.RequiresSerial,
-            entity.TrackInventory,
-            entity.AllowsPriceOverride,
-            entity.Unit,
-            entity.IsActive,
-            entity.UpdatedAt,
-            entity.Version,
-            cancellationToken);
 
     // 参照先は書く前に確かめ、削除済みはないものとする (削除済みを指すと、削除の側の使用中の確かめが崩れる)
     private async ValueTask<bool> ExistsReferencesAsync(ProductEntity entity, CancellationToken cancellationToken) =>
@@ -341,7 +315,7 @@ public sealed class ProductService
 
                 foreach (var entity in updates)
                 {
-                    if (await UpdateAsync(tx, entity, cancellationToken) is null)
+                    if (await productAccessor.UpdateAsync(tx, entity, cancellationToken) is null)
                     {
                         throw new DBConcurrencyException();
                     }

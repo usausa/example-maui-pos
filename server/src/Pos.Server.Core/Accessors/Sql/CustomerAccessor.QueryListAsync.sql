@@ -4,28 +4,26 @@ FROM
     Customers
 WHERE
     1 = 1
-/*% if (keyword != null) { */
-    AND (
-        Code LIKE /*@ keyword */'' ESCAPE '\'
-        OR Name LIKE /*@ keyword */'' ESCAPE '\'
-        OR Kana LIKE /*@ keyword */'' ESCAPE '\'
-        OR Phone LIKE /*@ keyword */'' ESCAPE '\'
-    )
+/*% if (IsNotNull(keyword)) { */
+    AND (Code LIKE /*@ keyword */'' ESCAPE '\'
+         OR Name LIKE /*@ keyword */'' ESCAPE '\'
+         OR Kana LIKE /*@ keyword */'' ESCAPE '\'
+         OR Phone LIKE /*@ keyword */'' ESCAPE '\')
 /*% } */
-/*% if (code != null) { */
+/*% if (IsNotEmpty(code)) { */
     AND Code = /*@ code */''
 /*% } */
-/*% if (phone != null) { */
+/*% if (IsNotEmpty(phone)) { */
     AND Phone = /*@ phone */''
 /*% } */
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     AND UpdatedAt > /*@ updatedSince */''
 /*% } */
 /*% if (!includeDeleted) { */
     AND IsDeleted = 0
 /*% } */
 ORDER BY
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     UpdatedAt,
     Id
 /*% } else if (desc) { */
@@ -35,4 +33,7 @@ ORDER BY
     /*# sort */Code,
     Code
 /*% } */
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

@@ -68,7 +68,7 @@ public sealed class StaffService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return await ServiceHelper.UpdateAsync(
             dialect,
-            () => masterAccessor.UpdateStaffAsync(entity.Id, entity.Code, entity.Name, entity.Role, entity.StoreId, entity.IsActive, entity.UpdatedAt, entity.Version, cancellationToken),
+            () => masterAccessor.UpdateStaffAsync(entity, cancellationToken),
             async () => await masterAccessor.QueryStaffAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 

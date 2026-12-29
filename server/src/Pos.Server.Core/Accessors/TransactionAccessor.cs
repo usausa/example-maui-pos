@@ -11,11 +11,11 @@ public sealed partial class TransactionAccessor
     // Query
     //--------------------------------------------------------------------------------
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(TransactionEntity))]
     public partial ValueTask<TransactionEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<TransactionEntity?> QueryByReceiptNoAsync(string receiptNo, CancellationToken cancellationToken);
 
     [ExecuteScalar]
@@ -65,7 +65,7 @@ public sealed partial class TransactionAccessor
     [Query]
     public partial ValueTask<List<TransactionPaymentEntity>> QueryPaymentListAsync(Guid transactionId, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(TransactionDeliveryEntity))]
     public partial ValueTask<TransactionDeliveryEntity?> QueryDeliveryAsync(Guid transactionId, CancellationToken cancellationToken);
 
@@ -115,7 +115,7 @@ public sealed partial class TransactionAccessor
 
     // 取消済みにする (完了で、シフトが開設中で、営業日を締めておらず、販売なら完了した返品がないときだけ。検証のあとに先に通った返品・精算・締めを破らない)。
     // 戻り値 null = 取消済み・シフトを精算した・営業日を締めた・返品がある
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<TransactionEntity?> UpdateVoidedAsync(DbTransaction tx, Guid id, DateTime voidedAt, Guid voidedByStaffId, string reason, DateTime updatedAt, CancellationToken cancellationToken);
 
     // 処理後残高 (ポイント更新後に確定)

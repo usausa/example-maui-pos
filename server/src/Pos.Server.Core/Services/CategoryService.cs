@@ -83,7 +83,7 @@ public sealed class CategoryService
         entity.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         return await ServiceHelper.UpdateAsync(
             dialect,
-            () => masterAccessor.UpdateCategoryAsync(entity.Id, entity.Code, entity.Name, entity.ParentId, entity.SortOrder, entity.UpdatedAt, entity.Version, cancellationToken),
+            () => masterAccessor.UpdateCategoryAsync(entity, cancellationToken),
             async () => await masterAccessor.QueryCategoryAsync(entity.Id, cancellationToken) is { IsDeleted: false });
     }
 

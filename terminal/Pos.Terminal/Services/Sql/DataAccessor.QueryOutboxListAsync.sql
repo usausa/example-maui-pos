@@ -6,4 +6,5 @@ WHERE
     Status <> 'Sent'
 ORDER BY
     CreatedAt
-LIMIT /*@ limit */100
+LIMIT
+    /*@ limit */100

@@ -7,4 +7,7 @@ WHERE
 ORDER BY
     OccurredAt DESC,
     Id DESC
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

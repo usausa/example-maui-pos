@@ -1,15 +1,15 @@
 UPDATE
     Terminals
 SET
-    StoreId = /*@ storeId */'',
-    TerminalNo = /*@ terminalNo */0,
-    Name = /*@ name */'',
-    IsActive = /*@ isActive */1,
-    UpdatedAt = /*@ updatedAt */'',
+    StoreId = /*@ StoreId */'',
+    TerminalNo = /*@ TerminalNo */0,
+    Name = /*@ Name */'',
+    IsActive = /*@ IsActive */1,
+    UpdatedAt = /*@ UpdatedAt */'',
     Version = Version + 1
 WHERE
-    Id = /*@ id */''
-    AND Version = /*@ version */0
+    Id = /*@ Id */''
+    AND Version = /*@ Version */0
     AND IsDeleted = 0
 RETURNING
     *

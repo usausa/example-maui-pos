@@ -1,7 +1,9 @@
 UPDATE
     Terminals
 SET
-    LastSeenAt = /*@ seenAt */'',
-    AppVersion = COALESCE(/*@ appVersion */NULL, AppVersion)
+/*% if (IsNotNull(appVersion)) { */
+    AppVersion = /*@ appVersion */'',
+/*% } */
+    LastSeenAt = /*@ seenAt */''
 WHERE
     Id = /*@ id */''

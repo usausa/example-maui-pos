@@ -17,7 +17,7 @@ WHERE
     t.Status = 'Completed'
     AND t.BusinessDate >= /*@ from */''
     AND t.BusinessDate <= /*@ to */''
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND t.StoreId = /*@ storeId */''
 /*% } */
 GROUP BY

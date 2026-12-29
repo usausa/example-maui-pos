@@ -5,7 +5,8 @@ SELECT
     i.UpdatedAt
 FROM
     InventoryLevels i
-    JOIN Stores s ON s.Id = i.StoreId
+JOIN Stores s ON
+    s.Id = i.StoreId
 WHERE
     i.ProductId = /*@ productId */''
 ORDER BY

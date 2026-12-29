@@ -4,17 +4,17 @@ FROM
     Staff
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND (StoreId = /*@ storeId */'' OR StoreId IS NULL)
 /*% } */
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     AND UpdatedAt > /*@ updatedSince */''
 /*% } */
 /*% if (!includeDeleted) { */
     AND IsDeleted = 0
 /*% } */
 ORDER BY
-/*% if (updatedSince != null) { */
+/*% if (IsNotNull(updatedSince)) { */
     UpdatedAt,
     Id
 /*% } else if (desc) { */
@@ -24,4 +24,7 @@ ORDER BY
     /*# sort */Code,
     Code
 /*% } */
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

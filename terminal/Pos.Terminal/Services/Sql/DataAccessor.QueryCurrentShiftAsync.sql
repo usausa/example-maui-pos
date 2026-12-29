@@ -7,4 +7,5 @@ WHERE
     AND Status = 'Open'
 ORDER BY
     OpenedAt DESC
-LIMIT 1
+LIMIT
+    1

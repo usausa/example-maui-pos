@@ -153,7 +153,7 @@ public sealed partial class SettingViewModel : AppViewModelBase
         {
             case 0:
                 await sync.RetryAsync(entity.Id);
-                await dialog.Toast("再送します");
+                await dialog.ToastAsync("再送します");
                 break;
             case 1:
                 if (await dialog.AskAsync("この送信を破棄しますか？\nサーバには反映されません", "破棄", "破棄"))
@@ -207,7 +207,7 @@ public sealed partial class SettingViewModel : AppViewModelBase
 
         if (result.Result.IsSuccess)
         {
-            await dialog.Toast(result.Sent > 0 ? $"同期しました (送信 {result.Sent} 件)" : "同期しました");
+            await dialog.ToastAsync(result.Sent > 0 ? $"同期しました (送信 {result.Sent} 件)" : "同期しました");
         }
         else if (!result.Result.IsUnauthorized)
         {

@@ -4,40 +4,41 @@ FROM
     Transactions
 WHERE
     1 = 1
-/*% if (storeId != null) { */
+/*% if (IsNotNull(storeId)) { */
     AND StoreId = /*@ storeId */''
 /*% } */
-/*% if (terminalId != null) { */
+/*% if (IsNotNull(terminalId)) { */
     AND TerminalId = /*@ terminalId */''
 /*% } */
-/*% if (staffId != null) { */
+/*% if (IsNotNull(staffId)) { */
     AND StaffId = /*@ staffId */''
 /*% } */
-/*% if (shiftId != null) { */
+/*% if (IsNotNull(shiftId)) { */
     AND ShiftId = /*@ shiftId */''
 /*% } */
-/*% if (customerId != null) { */
+/*% if (IsNotNull(customerId)) { */
     AND CustomerId = /*@ customerId */''
 /*% } */
-/*% if (from != null) { */
+/*% if (IsNotNull(from)) { */
     AND BusinessDate >= /*@ from */''
 /*% } */
-/*% if (to != null) { */
+/*% if (IsNotNull(to)) { */
     AND BusinessDate <= /*@ to */''
 /*% } */
-/*% if (type != null) { */
+/*% if (IsNotNull(type)) { */
     AND Type = /*@ type */''
 /*% } */
-/*% if (status != null) { */
+/*% if (IsNotNull(status)) { */
     AND Status = /*@ status */''
 /*% } */
-/*% if (serialNumber != null) { */
+/*% if (IsNotNull(serialNumber)) { */
     AND Id IN (
         SELECT
             l.TransactionId
         FROM
             TransactionLines l
-            JOIN TransactionLineSerials s ON s.TransactionLineId = l.Id
+        JOIN TransactionLineSerials s ON
+            s.TransactionLineId = l.Id
         WHERE
             s.SerialNumber = /*@ serialNumber */''
     )

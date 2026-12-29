@@ -13,16 +13,16 @@ public sealed partial class PurchaseOrderAccessor
     [Query]
     public partial ValueTask<List<PurchaseOrderEntity>> QueryListAsync(Guid? storeId, Guid? supplierId, PurchaseOrderStatus? status, bool openOnly, DateOnly? from, DateOnly? to, PurchaseOrderSort sort, bool desc, int limit, int offset, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(PurchaseOrderEntity))]
     public partial ValueTask<PurchaseOrderEntity?> QueryAsync(Guid id, CancellationToken cancellationToken);
 
     // 入荷予定を作った発注 (発注から作っていない入荷予定は null)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<PurchaseOrderEntity?> QueryByReceiptIdAsync(Guid receiptId, CancellationToken cancellationToken);
 
     // 店舗ごとの連番で発注番号を付けて下書きで登録する。1 文の INSERT ... SELECT で採番するので、同時に登録しても番号は重ならない (店舗 × 連番の一意制約でも守る)
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<PurchaseOrderEntity?> InsertAsync(
         DbTransaction tx,
         Guid id,
@@ -35,7 +35,7 @@ public sealed partial class PurchaseOrderAccessor
         CancellationToken cancellationToken);
 
     // 変更 (下書きのときだけ)。行が返らなければ、ない・下書きでない・版の不一致
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<PurchaseOrderEntity?> UpdateAsync(
         DbTransaction tx,
         Guid id,
@@ -47,19 +47,19 @@ public sealed partial class PurchaseOrderAccessor
         CancellationToken cancellationToken);
 
     // 発注 (下書きのときだけ)。作った入荷予定を持つ。行が返らなければ、ない・下書きでない
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<PurchaseOrderEntity?> UpdateOrderedAsync(DbTransaction tx, Guid id, DateTime orderedAt, string? orderedBy, Guid receiptId, DateTime updatedAt, CancellationToken cancellationToken);
 
     // キャンセル (下書きか発注済みのときだけ)。行が返らなければ、ない・入荷済み・キャンセル済み
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<PurchaseOrderEntity?> UpdateCancelledAsync(DbTransaction tx, Guid id, DateTime cancelledAt, DateTime updatedAt, CancellationToken cancellationToken);
 
     // 入荷予定の受領に合わせる (発注済みのときだけ)。戻り値 null = 発注から作っていない入荷予定
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<PurchaseOrderEntity?> UpdateReceivedByReceiptIdAsync(DbTransaction tx, Guid receiptId, DateTime updatedAt, CancellationToken cancellationToken);
 
     // 入荷予定のキャンセルに合わせる (発注済みのときだけ)。戻り値 null = 発注から作っていない入荷予定
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<PurchaseOrderEntity?> UpdateCancelledByReceiptIdAsync(DbTransaction tx, Guid receiptId, DateTime cancelledAt, DateTime updatedAt, CancellationToken cancellationToken);
 
     //--------------------------------------------------------------------------------
