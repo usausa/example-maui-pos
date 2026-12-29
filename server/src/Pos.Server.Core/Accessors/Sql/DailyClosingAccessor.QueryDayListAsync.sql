@@ -136,13 +136,7 @@ LEFT JOIN (
         SUM(CASE WHEN Status = 'Completed' AND Type = 'Sale' THEN Total ELSE 0 END) AS SalesTotal,
         SUM(CASE WHEN Status = 'Completed' AND Type = 'Return' THEN Total ELSE 0 END) AS ReturnsTotal,
         SUM(CASE WHEN Status <> 'Completed' THEN 0 WHEN Type = 'Sale' THEN Total ELSE -Total END) AS NetSales,
-        SUM(
-            CASE
-                WHEN Status <> 'Completed' THEN 0
-                WHEN Type = 'Sale' THEN DiscountTotal
-                ELSE -DiscountTotal
-            END
-        ) AS DiscountTotal,
+        SUM(CASE WHEN Status <> 'Completed' THEN 0 WHEN Type = 'Sale' THEN DiscountTotal ELSE -DiscountTotal END) AS DiscountTotal,
         SUM(CASE WHEN Status <> 'Completed' THEN 0 WHEN Type = 'Sale' THEN TaxTotal ELSE -TaxTotal END) AS TaxTotal,
         SUM(CASE WHEN Status = 'Completed' THEN PointsEarned ELSE 0 END) AS PointsEarned,
         SUM(CASE WHEN Status = 'Completed' THEN PointsRedeemed ELSE 0 END) AS PointsRedeemed

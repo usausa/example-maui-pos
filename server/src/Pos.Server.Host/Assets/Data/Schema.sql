@@ -795,8 +795,7 @@ CREATE TABLE IF NOT EXISTS InventoryChanges (
     FOREIGN KEY (ReasonId) REFERENCES AdjustmentReasons (Id),
     FOREIGN KEY (StaffId) REFERENCES Staff (Id)
 );
-CREATE INDEX IF NOT EXISTS IX_InventoryChanges_StoreId_ProductId_OccurredAt
-    ON InventoryChanges (StoreId, ProductId, OccurredAt DESC);
+CREATE INDEX IF NOT EXISTS IX_InventoryChanges_StoreId_ProductId_OccurredAt ON InventoryChanges (StoreId, ProductId, OccurredAt DESC);
 CREATE INDEX IF NOT EXISTS IX_InventoryChanges_ReferenceId ON InventoryChanges (ReferenceId);
 
 -- 名前を変えた索引の古い名前 (前の版の DB に残ると、同じ索引が 2 つになる)
