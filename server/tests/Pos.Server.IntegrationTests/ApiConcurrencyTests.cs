@@ -5,10 +5,12 @@ using System.Text.Json;
 
 using Microsoft.Extensions.DependencyInjection;
 
+using Pos.Contract.Categories;
 using Pos.Contract.DailyClosings;
 using Pos.Contract.Inventory;
 using Pos.Contract.Orders;
 using Pos.Contract.Shifts;
+using Pos.Contract.Sync;
 using Pos.Contract.Transactions;
 using Pos.Server.Accessors;
 using Pos.Server.Host.Endpoints;
@@ -200,6 +202,30 @@ public sealed class ApiConcurrencyTests : IClassFixture<TestApplicationFactory>
         using var response = Assert.Single(responses);
         await response.ReadAsAsync<TransactionListResponseItem>(HttpStatusCode.Created, options);
         Assert.True((await client.GetJsonAsync<DailyClosingSummaryResponse>($"{ApiRoutes.DailyClosings}/{closing.Id}", options)).DailyClosing.HasLateTransactions);
+    }
+
+    // マスタの書き込みの途中に同期しても、その行は次の差分に入る
+    [Fact]
+    public async Task MasterWrittenDuringSyncIsIncludedInNextDelta()
+    {
+        // Arrange
+        var client = await factory.CreateAdminClientAsync();
+        var terminal = await factory.CreateTerminalClientAsync(TestData.BranchTerminalId);
+        var category = new CategoryCreateRequest { Code = $"T{Guid.NewGuid():N}"[..10], Name = "同期中の部門", SortOrder = 99 };
+        var sync = new SyncMastersResponse();
+
+        // Act
+        var responses = await SendAtOnceAsync(
+            [category],
+            x => client.PostJsonAsync(ApiRoutes.Categories, x, options),
+            async _ => sync = await terminal.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters", options));
+        using var response = responses[0];
+        var delta = await terminal.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters?since={sync.ServerTime:yyyy-MM-ddTHH:mm:ss.fffZ}", options);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.DoesNotContain(sync.Categories, x => x.Code == category.Code);
+        Assert.Contains(delta.Categories, x => x.Code == category.Code);
     }
 
     //--------------------------------------------------------------------------------

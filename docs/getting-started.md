@@ -46,6 +46,8 @@ dotnet run --project server/src/Pos.Server.Host
 | Aspire のダッシュボード | http://localhost:15000 |
 
 - ポートは、`dotnet run` と Visual Studio では Host の `Properties/launchSettings.json` の `applicationUrl`、発行したものは `appsettings.json` の `http_ports`
+- リバースプロキシの後ろに置くときは、`appsettings.json` の `ForwardedHeaders` の `KnownNetworks` (CIDR) か `KnownProxies` (IP アドレス) にプロキシを書く。  
+  既定で信じるのはループバックだけで、それ以外からの `X-Forwarded-*` は無視する
 - Aspire で起動するときは `dotnet run --project server/src/Pos.Server.AppHost`。  
   ログ・メトリクス・トレースは OTLP でダッシュボードに送られる
 - Visual Studio では `server/Pos.Server.slnx` を開いて実行する。  

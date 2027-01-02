@@ -150,8 +150,8 @@ Service の書き込みのメソッド名は次にする。
 - API は既定の `Policies.Api` (ログインか端末) を基本にする
 - 用途が管理だけの API (シフト一覧や商品別売上などの参照、CSV、PDF、日次締め、発注、仕入先、入荷の登録とキャンセル、移動の登録・出荷・キャンセル、受注の変更、会員の削除とポイントの調整など) は `Policies.Admin` を付ける
 - マスタ・会社設定・端末登録の書き込みと締めの解除は `Policies.Administrator` を付ける
-- 端末自身の通信は `Policies.Terminal` を付ける
-- マスタの読み取りは、管理だけの仕入先を除いて `Policies.Api` にそろえる
+- 端末自身の通信とマスタ同期は `Policies.Terminal` を付ける
+- マスタの読み取りは、管理だけの仕入先と端末だけのマスタ同期を除いて `Policies.Api` にそろえる
 - リソースのすべての API が管理だけのとき (日次締め、発注、仕入先) は、グループに `RequireAuthorization(Policies.Admin)` を付ける
 - 端末も呼ぶ書き込みの API は `TerminalAccess` と `ClaimsPrincipal` を受け、本文や対象の店舗・端末がトークンと合わなければ `ApiProblems.TerminalMismatch()` を返す
 - 端末も呼ぶ既存のリソースへの書き込みは、リソースを読んでから店舗・端末を照合し、ないときは Service の NotFound に任せる
@@ -160,6 +160,7 @@ Service の書き込みのメソッド名は次にする。
 - 記録する名前などは null を許す (認証を無効にすると、利用者と端末が null になる)
 - 匿名で受ける認証のエンドポイント (ログイン、ペアリング) は、`AllowAnonymous()` と `RequireRateLimiting(RateLimits.Auth)` を対にする
 - ログインは静的 SSR のフォーム、ログアウトは `MainLayout` のフォーム (どちらも `<AntiforgeryToken />` 付き) から `AuthEndpoints` (`/auth`。API ではない) に POST し、結果はリダイレクトで返す
+- ログアウトは未ログインでも受けてログイン画面に移し (別のタブでログアウトした後の送信を、ログイン後の戻り先にしない)、Cookie はログインしているときだけ消す
 
 ### エンドポイント
 

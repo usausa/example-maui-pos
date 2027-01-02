@@ -37,9 +37,10 @@ public sealed class ApiProductTests : IClassFixture<TestApplicationFactory>
     {
         // Arrange
         var client = await factory.CreateAdminClientAsync();
+        var terminal = await factory.CreateTerminalClientAsync(TestData.BranchTerminalId);
         var imageUrl = ApiRoutes.ProductImage(TestData.CameraProductId);
         var original = await client.GetJsonAsync<ProductListResponseItem>($"{ApiRoutes.Products}/{TestData.CameraProductId}", options);
-        var sync = await client.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters", options);
+        var sync = await terminal.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters", options);
 
         // Act / Assert: 登録すると ImageUrl に v が付き、版が進む
         using var putResponse = await PutImageAsync(client, imageUrl, Png, "image/png");
@@ -66,7 +67,7 @@ public sealed class ApiProductTests : IClassFixture<TestApplicationFactory>
         // Act / Assert: 同じ画像の再登録は同じ URL (端末に取り直させない)。差分同期で URL が届く
         using var samePutResponse = await PutImageAsync(client, imageUrl, Png, "image/png");
         Assert.Equal(product.ImageUrl, (await samePutResponse.ReadAsAsync<ProductListResponseItem>(HttpStatusCode.OK, options)).ImageUrl);
-        var delta = await client.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters?since={sync.ServerTime:yyyy-MM-ddTHH:mm:ss.fffZ}", options);
+        var delta = await terminal.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters?since={sync.ServerTime:yyyy-MM-ddTHH:mm:ss.fffZ}", options);
         Assert.Equal(product.ImageUrl, delta.Products.Single(static x => x.Id == TestData.CameraProductId).ImageUrl);
 
         // Act / Assert: 商品の更新は画像に触れない

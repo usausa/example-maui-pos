@@ -27,12 +27,13 @@ public sealed class ApiMasterTests : IClassFixture<TestApplicationFactory>
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    // 全件同期 → serverTime 以降の差分は空
+    // 全件同期 → 現在時刻以降の差分は空。serverTime は、書き込み中の行が次の差分に入るように現在時刻より前
     [Fact]
     public async Task SyncMastersReturnsAllThenDelta()
     {
         // Arrange
-        var client = await factory.CreateAdminClientAsync();
+        var client = await factory.CreateTerminalClientAsync(TestData.BranchTerminalId);
+        var now = DateTime.UtcNow;
 
         // Act / Assert: 全件
         var all = await client.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters", options);
@@ -49,8 +50,10 @@ public sealed class ApiMasterTests : IClassFixture<TestApplicationFactory>
         Assert.Equal(5, all.AdjustmentReasons.Count);
         Assert.False(all.ProductsTruncated);
 
-        // Act / Assert: serverTime 以降の差分は空
-        var delta = await client.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters?since={all.ServerTime:yyyy-MM-ddTHH:mm:ss.fffZ}", options);
+        Assert.True(all.ServerTime < now);
+
+        // Act / Assert: 現在時刻以降の差分は空
+        var delta = await client.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters?since={now:yyyy-MM-ddTHH:mm:ss.fffZ}", options);
         Assert.Null(delta.Settings);
         Assert.Empty(delta.Products);
         Assert.Empty(delta.Stores);

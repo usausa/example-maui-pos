@@ -17,7 +17,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | RDBMS | SQLite (`Microsoft.Data.Sqlite`)。起動時の PRAGMA で WAL にする (DB ファイルに残るので全接続に効く) |
-| 接続文字列 | `Data Source=pos.db;Cache=Shared;Pooling=True;Foreign Keys=True` |
+| 接続文字列 | `Data Source=pos.db;Pooling=True;Foreign Keys=True` |
 | データアクセス | `Usa.Smart.Data.Accessor` の `[DataAccessor]` + 2-way SQL ファイル (`Accessors/Sql/{Accessor}.{Method}.sql`)。ORM は使わない |
 | Accessor | SQL は Accessor だけが持ち、Accessor を使うのは `Services/` の Service だけ ([D-27](decisions.md#d-27-サーバは-service-に手順を集めsql-は-accessor-に置く)) |
 | スキーマ作成 | 起動時に `Host/Assets/Data/Schema.sql` (`CREATE TABLE IF NOT EXISTS` + `CREATE INDEX IF NOT EXISTS`) を読んで実行する。マイグレーションは持たない (列の追加は下の「スキーマの変更」) |

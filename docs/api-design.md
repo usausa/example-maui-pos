@@ -189,7 +189,7 @@ RFC 9457 Problem Details (`AddProblemDetails`。`traceId` 拡張付き) に `err
 | `Api` | `/api/v1` 全体の既定 | 管理画面のログインか端末のトークン |
 | `Admin` | 用途が「管理」だけの API | 管理画面のログイン (役割は問わない) |
 | `Administrator` | 用途が「管理 (管理者)」の API (マスタ・会社設定の書き込み、商品の取込と画像、締めの解除) | 管理画面の管理者 |
-| `Terminal` | `/terminals/me/*` | 端末のトークン |
+| `Terminal` | `/terminals/me/*`, `/sync/*` | 端末のトークン |
 | なし | `POST /terminals/pair` | 匿名 (接続元ごとに 1 分 10 回まで。超えると `429`) |
 
 認証・認可の失敗:
@@ -553,9 +553,13 @@ RFC 9457 Problem Details (`AddProblemDetails`。`traceId` 拡張付き) に `err
 | --- | --- | --- | --- |
 | GET | `/sync/masters?since=` | 端末 | `since` 以降に更新されたマスタをまとめて返す (`SyncMastersResponse`)。省略時は全件 |
 
+- `updatedAt` は書き込む前の時刻なので、`serverTime` は現在時刻の 1 分前を返す。  
+  書き込みの途中に同期しても、その行は次の差分に入る
+- 直前に更新された行は次の差分でも届くので、端末は同じ行を置き換える
+
 ```jsonc
 {
-  "serverTime": "2026-09-11T03:00:00.000Z",   // 次回の since に使う
+  "serverTime": "2026-09-11T03:00:00.000Z",   // 次回の since に使う (現在時刻の 1 分前)
   "settings": { /* 3.1 */ },                  // 変更があるときのみ
   "stores": [ /* 3.2 */ ],
   "terminals": [ /* 3.3 */ ],
@@ -1399,23 +1403,28 @@ pointsBalanceAfter = 残高 − R + pointsEarned   (サーバ確定)
 
 ### 4.5 返品
 
-元明細 `o` から数量 `q` (≤ `o.quantity − o.returnedQuantity`) を返品する明細の値。
+元明細 `o` から数量 `q` (≤ `o.quantity − o.returnedQuantity`) を返品する明細の値。  
+返品済みまでの累計 `r` = `o.returnedQuantity` との差で計算する (1 回の返品に同じ元明細が複数あれば、前の明細の数量も `r` に含める)。
 
 ```
+Prorate(x)                = Floor(x × (r + q) / o.quantity) − Floor(x × r / o.quantity)
 unitPrice                 = o.unitPrice
-amount                    = Floor(o.unitPrice × q)
-discountAmount            = Floor(o.discountAmount × q / o.quantity)
-allocatedDiscountAmount   = Floor(o.allocatedDiscountAmount × q / o.quantity)
+amount                    = Floor(o.unitPrice × (r + q)) − Floor(o.unitPrice × r)
+discountAmount            = Min(Prorate(o.discountAmount), amount)
+allocatedDiscountAmount   = Min(Prorate(o.allocatedDiscountAmount), amount − discountAmount)
 netAmount                 = amount − discountAmount − allocatedDiscountAmount
-pointsEarned              = −Floor(o.pointsEarned × q / o.quantity)        (付与取消)
-pointsRedeemed            = −Floor(o.pointsRedeemed × q / o.quantity)      (利用分返還)
+pointsEarned              = −Prorate(o.pointsEarned)        (付与取消)
+pointsRedeemed            = −Prorate(o.pointsRedeemed)      (利用分返還)
 ```
 
+- 返還するポイントの合計は、返金額 (`total`) までにする。  
+  端数の差で超えた分は、後ろの明細から減らす
 - 税は、返品明細から §4.3 と同じ方法で再計算する
 - 返品取引は `discounts[]` を持たない (元取引から導出済み)
 - 返品取引の `payments[]` は返金方法。  
   `kind = Points` の返金額 = −`pointsRedeemed`
-- 全数量返品なら、元取引と同額になる
+- 全数量返品なら、元取引と同額になる。  
+  数量を分けて返品しても、明細の金額の合計は元の明細と同額になる (外税の税額は、返品ごとの端数処理で変わりうる)
 
 ### 4.6 計算例
 

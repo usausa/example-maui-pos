@@ -14,7 +14,7 @@ public static class Policies
     // 管理画面の管理者 (マスタ・会社設定・ユーザー・端末登録の変更)
     public const string Administrator = nameof(Administrator);
 
-    // 端末のトークンだけ (terminals/me)
+    // 端末のトークンだけ (terminals/me、sync)
     public const string Terminal = nameof(Terminal);
 }
 

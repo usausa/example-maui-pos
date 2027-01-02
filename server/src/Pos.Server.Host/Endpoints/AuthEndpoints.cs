@@ -20,7 +20,7 @@ public static class AuthEndpoints
             .WithName("AuthLogin")
             .Produces(StatusCodes.Status302Found);
         group.MapPost("/logout", HandleLogoutAsync)
-            .RequireAuthorization()
+            .AllowAnonymous()
             .WithName("AuthLogout")
             .Produces(StatusCodes.Status302Found);
     }
@@ -55,7 +55,12 @@ public static class AuthEndpoints
 
     private static async ValueTask<IResult> HandleLogoutAsync(HttpContext context)
     {
-        await context.SignOutAsync(AuthSchemes.Cookie);
+        // 別のタブでログアウトした後も受ける。ログインしていないリクエスト (ほかのサイトからの送信など) では Cookie を消さない
+        if (context.User.Identity is { IsAuthenticated: true })
+        {
+            await context.SignOutAsync(AuthSchemes.Cookie);
+        }
+
         return TypedResults.LocalRedirect("~/login");
     }
 }

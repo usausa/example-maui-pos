@@ -7,11 +7,11 @@ using Pos.Contract.InventoryReceipts;
 using Pos.Contract.PaymentMethods;
 using Pos.Contract.Products;
 using Pos.Contract.PurchaseOrders;
+using Pos.Contract.Settings;
 using Pos.Contract.Shifts;
 using Pos.Contract.Staff;
 using Pos.Contract.Stores;
 using Pos.Contract.Suppliers;
-using Pos.Contract.Sync;
 using Pos.Contract.TaxRates;
 using Pos.Contract.Terminals;
 using Pos.Contract.Transactions;
@@ -32,7 +32,11 @@ internal sealed class SampleGenerator
 
     private readonly SampleRandom random;
 
-    private SyncMastersResponse masters = default!;
+    private List<StoreListResponseItem> stores = [];
+
+    private List<TerminalListResponseItem> terminals = [];
+
+    private List<StaffListResponseItem> staffs = [];
 
     private Dictionary<Guid, TaxRateListResponseItem> taxRates = [];
 
@@ -73,14 +77,13 @@ internal sealed class SampleGenerator
         await LoadMastersAsync().ConfigureAwait(false);
 
         var today = DateOnly.FromDateTime(DateTime.Now);
-        var stores = masters.Stores.Where(static x => x.IsActive && !x.IsDeleted).ToList();
         foreach (var store in stores)
         {
-            var terminals = masters.Terminals.Where(x => (x.StoreId == store.Id) && x.IsActive && !x.IsDeleted).ToList();
-            var staff = masters.Staff.Where(x => x.IsActive && !x.IsDeleted && ((x.StoreId == store.Id) || (x.StoreId is null))).ToList();
+            var storeTerminals = terminals.Where(x => x.StoreId == store.Id).ToList();
+            var staff = staffs.Where(x => (x.StoreId == store.Id) || (x.StoreId is null)).ToList();
             var cashiers = staff.Where(static x => x.Role == StaffRole.Cashier).ToList();
             var managers = staff.Where(static x => x.Role is StaffRole.Manager or StaffRole.Admin).ToList();
-            if ((terminals.Count == 0) || (staff.Count == 0))
+            if ((storeTerminals.Count == 0) || (staff.Count == 0))
             {
                 await output.WriteLineAsync($"[{store.Name}] 端末またはスタッフがないため省略").ConfigureAwait(false);
                 continue;
@@ -88,7 +91,7 @@ internal sealed class SampleGenerator
 
             await ReceiveStockAsync(store, managers.Count > 0 ? managers[0] : staff[0], today.AddDays(-(options.Days - 1))).ConfigureAwait(false);
 
-            foreach (var terminal in terminals)
+            foreach (var terminal in storeTerminals)
             {
                 var current = await client.GetOrDefaultAsync<ShiftListResponseItem>($"shifts/current?terminalId={terminal.Id}").ConfigureAwait(false);
                 if (current is { Status: ShiftStatus.Open })
@@ -122,26 +125,25 @@ internal sealed class SampleGenerator
 
     private async Task LoadMastersAsync()
     {
-        masters = await client.GetAsync<SyncMastersResponse>("sync/masters").ConfigureAwait(false);
-        taxRates = masters.TaxRates.Where(static x => !x.IsDeleted).ToDictionary(static x => x.Id);
-        products = masters.Products.Where(x => x.IsActive && !x.IsDeleted && taxRates.ContainsKey(x.TaxRateId)).ToList();
-        if (masters.ProductsTruncated)
-        {
-            var page = await client.GetAsync<ProductListResponse>("products?size=1000").ConfigureAwait(false);
-            products = page.Items.Where(x => x.IsActive && !x.IsDeleted && taxRates.ContainsKey(x.TaxRateId)).ToList();
-        }
+        // マスタ同期は端末のトークンだけが使えるので、一覧の API で取得する (削除済みは含まない)
+        stores = (await client.GetAsync<StoreListResponse>("stores?size=1000").ConfigureAwait(false)).Items.Where(static x => x.IsActive).ToList();
+        terminals = (await client.GetAsync<TerminalListResponse>("terminals?size=1000").ConfigureAwait(false)).Items.Where(static x => x.IsActive).ToList();
+        staffs = (await client.GetAsync<StaffListResponse>("staff?size=1000").ConfigureAwait(false)).Items.Where(static x => x.IsActive).ToList();
+        taxRates = (await client.GetAsync<TaxRateListResponse>("tax-rates").ConfigureAwait(false)).Items.ToDictionary(static x => x.Id);
+        products = (await client.GetAsync<ProductListResponse>("products?size=1000").ConfigureAwait(false)).Items.Where(x => x.IsActive && taxRates.ContainsKey(x.TaxRateId)).ToList();
 
-        var discounts = masters.Discounts.Where(static x => x.IsActive && !x.IsDeleted).ToList();
+        var discounts = (await client.GetAsync<DiscountListResponse>("discounts").ConfigureAwait(false)).Items.Where(static x => x.IsActive).ToList();
         lineDiscounts = discounts.Where(static x => x.Scope == DiscountScope.Line).ToList();
         transactionDiscounts = discounts.Where(static x => x.Scope == DiscountScope.Transaction).ToList();
 
-        var methods = masters.PaymentMethods.Where(static x => x.IsActive && !x.IsDeleted).ToList();
+        var methods = (await client.GetAsync<PaymentMethodListResponse>("payment-methods").ConfigureAwait(false)).Items.Where(static x => x.IsActive).ToList();
         cash = methods.FirstOrDefault(static x => x.Kind == PaymentKind.Cash) ?? throw new ApiException("現金の支払方法がありません");
         card = methods.FirstOrDefault(static x => x.Kind == PaymentKind.Card);
         points = methods.FirstOrDefault(static x => x.Kind == PaymentKind.Points);
 
-        taxRounding = masters.Settings?.TaxRounding ?? TaxRounding.Floor;
-        pointBasis = masters.Settings?.PointBasis ?? PointBasis.TaxIncluded;
+        var settings = await client.GetAsync<SettingsResponse>("settings").ConfigureAwait(false);
+        taxRounding = settings.TaxRounding;
+        pointBasis = settings.PointBasis;
 
         // 入荷の仕入先 (なければサンプル用に登録する)
         var suppliers = await client.GetAsync<SupplierListResponse>("inventory/suppliers").ConfigureAwait(false);
@@ -157,7 +159,7 @@ internal sealed class SampleGenerator
             throw new ApiException("商品がありません");
         }
 
-        await output.WriteLineAsync($"マスタ: 店舗 {masters.Stores.Count} / 端末 {masters.Terminals.Count} / 商品 {products.Count} / 会員 {customers.Count}").ConfigureAwait(false);
+        await output.WriteLineAsync($"マスタ: 店舗 {stores.Count} / 端末 {terminals.Count} / 商品 {products.Count} / 会員 {customers.Count}").ConfigureAwait(false);
     }
 
     // 初日の開店前に在庫を積む (販売で在庫がマイナスになりすぎないように、仕入先へ発注し、発注で作った入荷予定を予定どおり受領する)

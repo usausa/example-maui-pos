@@ -68,6 +68,25 @@ public sealed class ApiAuthTests : IClassFixture<TestApplicationFactory>
         Assert.StartsWith("/login?error=1", response.Headers.Location?.OriginalString, StringComparison.Ordinal);
     }
 
+    // 別のタブでログアウトした後のログアウトも、戻り先を付けずにログイン画面に移る
+    [Fact]
+    public async Task LogoutAfterLogoutReturnsToLogin()
+    {
+        // Arrange
+        var client = await factory.CreateAdminClientAsync();
+
+        // Act
+        using var first = await client.PostAsync(new Uri("/auth/logout", UriKind.Relative), null, Token);
+        using var second = await client.PostAsync(new Uri("/auth/logout", UriKind.Relative), null, Token);
+        using var stores = await client.GetAsync(new Uri(ApiRoutes.Stores, UriKind.Relative), Token);
+
+        // Assert
+        Assert.Equal("/login", first.Headers.Location?.OriginalString);
+        Assert.Equal("/login", second.Headers.Location?.OriginalString);
+        Assert.False(second.Headers.Contains("Set-Cookie"));
+        Assert.Equal(HttpStatusCode.Unauthorized, stores.StatusCode);
+    }
+
     // オペレーターは参照と業務の操作はできるが、マスタ・会社設定・締めの解除は 403
     [Fact]
     public async Task OperatorCannotChangeMasters()
@@ -182,7 +201,7 @@ public sealed class ApiAuthTests : IClassFixture<TestApplicationFactory>
         Assert.Equal(HttpStatusCode.Forbidden, productSalesResponse.StatusCode);
     }
 
-    // 端末向けの同期にだけ PIN のハッシュが載る (初期データの PIN で照合できる)。heartbeat は端末のトークンで記録する (管理画面のログインは 403)
+    // 端末向けの同期にだけ PIN のハッシュが載る (初期データの PIN で照合できる)。同期と heartbeat は端末のトークンだけが使える (管理画面のログインは 403)
     [Fact]
     public async Task TerminalSyncCarriesPinHash()
     {
@@ -192,6 +211,7 @@ public sealed class ApiAuthTests : IClassFixture<TestApplicationFactory>
 
         // Act
         var masters = await terminal.GetJsonAsync<SyncMastersResponse>($"{ApiRoutes.Sync}/masters", options);
+        using var adminMasters = await admin.GetAsync(new Uri($"{ApiRoutes.Sync}/masters", UriKind.Relative), Token);
         var staff = await admin.GetJsonAsync<StaffListResponseItem>($"{ApiRoutes.Staff}/{TestData.ManagerStaffId}", options);
         using var heartbeat = await terminal.PostJsonAsync($"{ApiRoutes.Terminals}/me/heartbeat", new TerminalHeartbeatRequest { AppVersion = "9.9.9" }, options);
         using var adminHeartbeat = await admin.PostJsonAsync($"{ApiRoutes.Terminals}/me/heartbeat", new TerminalHeartbeatRequest { AppVersion = "0.0.0" }, options);
@@ -201,6 +221,7 @@ public sealed class ApiAuthTests : IClassFixture<TestApplicationFactory>
         var manager = masters.Staff.Single(static x => x.Id == TestData.ManagerStaffId);
         Assert.True(PinHasher.Verify("1111", manager.PinHash));
         Assert.False(PinHasher.Verify("0000", manager.PinHash));
+        Assert.Equal(HttpStatusCode.Forbidden, adminMasters.StatusCode);
         Assert.Null(staff.PinHash);
         Assert.Equal(HttpStatusCode.NoContent, heartbeat.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, adminHeartbeat.StatusCode);

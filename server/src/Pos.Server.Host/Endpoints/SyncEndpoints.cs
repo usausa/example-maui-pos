@@ -14,8 +14,10 @@ public static class SyncEndpoints
     {
         var group = app.MapApiGroup(ApiRoutes.Sync);
         group.MapGet("/masters", HandleMastersAsync)
+            .RequireAuthorization(Policies.Terminal)
             .WithName("SyncMasters")
-            .Produces<SyncMastersResponse>();
+            .Produces<SyncMastersResponse>()
+            .Produces(StatusCodes.Status403Forbidden);
     }
 
     //--------------------------------------------------------------------------------

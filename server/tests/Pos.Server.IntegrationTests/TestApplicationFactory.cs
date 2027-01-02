@@ -10,7 +10,7 @@ public class TestApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("http_ports", string.Empty);
-        builder.UseSetting("ConnectionStrings:Default", $"Data Source={databaseFile};Cache=Shared;Pooling=False;Foreign Keys=True");
+        builder.UseSetting("ConnectionStrings:Default", $"Data Source={databaseFile};Pooling=False;Foreign Keys=True");
         builder.UseSetting("Prometheus:Uri", string.Empty);
         builder.UseSetting("Profiler:SqlLog:Enable", "false");
         builder.UseSetting("Profiler:SqlTelemetry:Enable", "false");
