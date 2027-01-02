@@ -121,13 +121,10 @@ public sealed class ReceiptReportBuilder
             }
         }
 
-        if (detail.Delivery is not null)
-        {
-            extras.Add(Row("Extra", "配送先: " + detail.Delivery.RecipientName, String.Empty));
-            extras.Add(Row("Extra", detail.Delivery.Address, String.Empty));
-        }
-
         ReportText.FillRows(sheet, "ExtraLabel", extras);
+
+        FillOptional(sheet, "DeliveryName", detail.Delivery is null ? null : "配送先: " + detail.Delivery.RecipientName);
+        FillOptional(sheet, "DeliveryAddress", detail.Delivery?.Address);
     }
 
     private static string Yen(decimal value) => "¥" + ReportText.Yen(value);
